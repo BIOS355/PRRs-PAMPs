@@ -2287,19 +2287,20 @@
 
    function drawNeutrophil(cx, cy, r = 20, squeezed = false) {
      if (squeezed) {
-       return `
-         <path d="M ${cx - 11} ${cy - 34} C ${cx - 18} ${cy - 18}, ${cx - 8} ${cy - 4}, ${cx - 9} ${cy + 10} C ${cx - 10} ${cy + 24}, ${cx - 19} ${cy + 34}, ${cx - 8} ${cy + 40} C ${cx + 2} ${cy + 44}, ${cx + 14} ${cy + 36}, ${cx + 11} ${cy + 20} C ${cx + 8} ${cy + 5}, ${cx + 15} ${cy - 12}, ${cx + 11} ${cy - 30} C ${cx + 7} ${cy - 42}, ${cx - 6} ${cy - 42}, ${cx - 11} ${cy - 34} Z"
-               fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-         <!-- Multi-lobed neutrophil nucleus -->
-         <circle cx="${cx - 1}" cy="${cy - 22}" r="4.5" fill="#7c3aed"/>
-         <circle cx="${cx + 2}" cy="${cy - 8}" r="4.2" fill="#7c3aed"/>
-         <circle cx="${cx - 2}" cy="${cy + 14}" r="4.8" fill="#7c3aed"/>
-         <circle cx="${cx + 3}" cy="${cy + 26}" r="4.2" fill="#7c3aed"/>
-         <path d="M ${cx - 1} ${cy - 22} L ${cx + 2} ${cy - 8} L ${cx - 2} ${cy + 14} L ${cx + 3} ${cy + 26}" stroke="#7c3aed" stroke-width="2" fill="none"/>
-         <circle cx="${cx + 5}" cy="${cy - 16}" r="1.4" fill="#b45309"/>
-         <circle cx="${cx - 5}" cy="${cy + 4}" r="1.4" fill="#b45309"/>
-       `;
-     }
+          return `
+            <path d="M ${cx - 11} ${cy - 34} C ${cx - 18} ${cy - 18}, ${cx - 8} ${cy - 4}, ${cx - 9} ${cy + 10} C ${cx - 10} ${cy + 24}, ${cx - 19} ${cy + 34}, ${cx - 8} ${cy + 40} C ${cx + 2} ${cy + 44}, ${cx + 14} ${cy + 36}, ${cx + 11} ${cy + 20} C ${cx + 8} ${cy + 5}, ${cx + 15} ${cy - 12}, ${cx + 11} ${cy - 30} C ${cx + 7} ${cy - 42}, ${cx - 6} ${cy - 42}, ${cx - 11} ${cy - 34} Z"
+                  fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <!-- Multi-lobed neutrophil nucleus (3 lobes) -->
+            <circle cx="${cx - 1}" cy="${cy - 20}" r="4.5" fill="#7c3aed"/>
+            <circle cx="${cx + 2}" cy="${cy}" r="4.5" fill="#7c3aed"/>
+            <circle cx="${cx - 1}" cy="${cy + 21}" r="4.6" fill="#7c3aed"/>
+            <path d="M ${cx - 1} ${cy - 20} Q ${cx + 3} ${cy - 10} ${cx + 2} ${cy} Q ${cx - 2} ${cy + 10} ${cx - 1} ${cy + 21}" stroke="#7c3aed" stroke-width="2" fill="none"/>
+            <!-- Cytoplasmic granules -->
+            <circle cx="${cx + 5}" cy="${cy - 12}" r="1.4" fill="#b45309"/>
+            <circle cx="${cx - 5}" cy="${cy + 10}" r="1.4" fill="#b45309"/>
+            <circle cx="${cx + 5}" cy="${cy + 13}" r="1.4" fill="#b45309"/>
+          `;
+        }
      return `
        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
        <!-- Multi-lobed segmented neutrophil nucleus -->
