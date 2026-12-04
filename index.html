@@ -2023,31 +2023,17 @@
       const koPathwayReadout = document.getElementById("koPathwayReadout");
       const koClinicalReadout = document.getElementById("koClinicalReadout");
 
-      const clinicalText = {
-        wt: "Normal innate immune sensing across MyD88, TRIF, IRAK4, and IKK pathways. Effective bacterial and antiviral defense.",
-        myd88: "<strong>Recurrent bacterial infections:</strong> Mutations in MyD88 impair TLR-mediated NF-κB and TLR9-IRF7 signaling, leaving patients highly susceptible to pyogenic bacteria while TLR3-TRIF antiviral signaling remains intact.",
-        irak4: "<strong>Recurrent bacterial infections:</strong> Like MyD88 deficiency, IRAK4 mutations block MyD88-dependent NF-κB activation and direct IRAK1/4 phosphorylation of IRF7, while sparing the TRIF-dependent pathway.",
-        ikk: "<strong>Immunodeficiency and developmental defects:</strong> Because IKK cannot phosphorylate IκB, IκB is not degraded and NF-κB remains trapped in the cytoplasm—disrupting both immune gene transcription and developmental pathways."
-      };
+      const genoLabels = {
+     wt: "Wild-Type (Intact)",
+     myd88: "MyD88 Mutation",
+     tlr4: "TLR4 Mutation",
+     dectin1: "Dectin-1 Mutation",
+     tlr3: "TLR3 Mutation",
+     dectin2: "Dectin-2 Mutation",
+     cgas: "cGAS Mutation"
+   };
 
-      function drawNode(x, y, w, h, label, status) {
-        // status: "ok" | "broken" | "downstream-off"
-        let fill = "#ccfbf1", stroke = "#0d9488", text = "#0f766e", badge = "✓";
-        if (status === "broken") {
-          fill = "#ffe4e6"; stroke = "#e11d48"; text = "#9f1239"; badge = "✕";
-        } else if (status === "downstream-off") {
-          fill = "#f1f5f9"; stroke = "#94a3b8"; text = "#64748b"; badge = "—";
-        }
-        return `
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-          <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${text}">${label}</text>
-          <circle cx="${x + w - 4}" cy="${y + 4}" r="9" fill="${stroke}"/>
-          <text x="${x + w - 4}" y="${y + 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${badge}</text>
-        `;
-      }
-
-      function renderKnockout() {
-        const genoPhenotypes = {
+   const genoPhenotypes = {
      wt: "<strong>Wild Type:</strong> All surface, endosomal, and cytosolic PRRs (TLRs, CLRs, RLRs, cGAS–STING) and downstream adaptors (MyD88, TRIF, Syk/CARD9) are intact, generating normal proinflammatory cytokines and Type I Interferons.",
      myd88: "<strong>MyD88 Loss-of-Function:</strong> Abolishes signaling from almost all TLRs (except TLR3 and the endosomal TLR4–TRIF arm) as well as IL-1R/IL-18R. Causes life-threatening, recurrent <strong>pyogenic bacterial infections</strong> (e.g., <em>S. pneumoniae</em>, <em>S. aureus</em>, <em>P. aeruginosa</em>) with blunted fever/acute-phase responses, while antiviral and antifungal immunity remain largely intact.",
      tlr4: "<strong>TLR4 Loss-of-Function:</strong> Abolishes recognition of bacterial lipopolysaccharide (LPS) via TLR4/MD-2, causing endotoxin hyporesponsiveness and selective susceptibility to severe <strong>Gram-negative bacterial infections</strong> (e.g., <em>E. coli</em>, <em>Neisseria</em>).",
@@ -2057,10 +2043,28 @@
      cgas: "<strong>cGAS Loss-of-Function:</strong> Eliminates cytosolic double-stranded DNA sensing and 2'3'-cGAMP synthesis, preventing STING &rarr; TBK1 &rarr; IRF3 activation and severely impairing <strong>Type I Interferon</strong> defense against DNA viruses (e.g., HSV-1)."
    };
 
+   function drawNode(x, y, w, h, label, status) {
+     // status: "ok" | "broken" | "downstream-off"
+     let fill = "#ccfbf1", stroke = "#0d9488", text = "#0f766e", badge = "✓";
+     if (status === "broken") {
+       fill = "#ffe4e6"; stroke = "#e11d48"; text = "#9f1239"; badge = "✕";
+     } else if (status === "downstream-off") {
+       fill = "#f1f5f9"; stroke = "#94a3b8"; text = "#64748b"; badge = "—";
+     }
+     return `
+       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+       <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${text}">${label}</text>
+       <circle cx="${x + w - 4}" cy="${y + 4}" r="9" fill="${stroke}"/>
+       <text x="${x + w - 4}" y="${y + 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${badge}</text>
+     `;
+   }
+
    function renderKnockout() {
-     const clinicalBoxP = document.querySelector("#tab3 .clinical-box p");
-     if (clinicalBoxP && genoPhenotypes[activeGeno]) {
-       clinicalBoxP.innerHTML = genoPhenotypes[activeGeno];
+     koGenotypePill.className = activeGeno === "wt" ? "pill pill-teal" : "pill pill-rose";
+     koGenotypePill.textContent = genoLabels[activeGeno] || "Wild-Type (Intact)";
+
+     if (koClinicalReadout && genoPhenotypes[activeGeno]) {
+       koClinicalReadout.innerHTML = genoPhenotypes[activeGeno];
      }
 
      let svg = "";
