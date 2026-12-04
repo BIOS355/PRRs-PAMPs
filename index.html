@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRR Signaling Workbench | BIOS 355 Immunology</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES (Clean Academic Aesthetic)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --amber-700: #b45309;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --emerald-700: #047857;
+      --emerald-100: #d1fae5;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--navy-900);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      padding: 1.5rem 1.25rem 1.25rem;
+      border-bottom: 3px solid var(--teal-600);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .course-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(13, 148, 136, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.4rem;
+    }
+
+    .app-title {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 0.25rem;
+    }
+
+    /* Main Tab Navigation */
+    .tab-nav-wrap {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-nav {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+      scrollbar-width: none;
+    }
+
+    .tab-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.05rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--navy-900);
+    }
+
+    .tab-btn.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--border-light);
+      color: var(--navy-800);
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--teal-600);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SHARED COMPONENTS
+       ========================================================================== */
+    .main-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--slate-600);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill-teal { background: var(--teal-100); color: var(--teal-700); }
+    .pill-amber { background: var(--amber-100); color: var(--amber-700); }
+    .pill-rose { background: var(--rose-100); color: var(--rose-700); }
+    .pill-indigo { background: var(--indigo-100); color: var(--indigo-700); }
+    .pill-slate { background: var(--bg-subtle); color: var(--navy-700); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--navy-800);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--slate-500);
+    }
+
+    .btn-primary {
+      background: var(--teal-600);
+      border-color: var(--teal-600);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-700);
+      border-color: var(--teal-700);
+    }
+
+    .btn-navy {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-800);
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .segmented button {
+      padding: 0.4rem 0.9rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .segmented button.active {
+      background: #ffffff;
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       TAB 1: PRR PATHWAY EXPLORER & BUILDER
+       ========================================================================== */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stimulus-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .stimulus-btn {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .stimulus-btn:hover {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+    }
+
+    .stimulus-btn.active {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.18);
+    }
+
+    .stimulus-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .stimulus-meta {
+      font-size: 0.76rem;
+      color: var(--slate-600);
+    }
+
+    .cell-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* SVG Zone & Pulse Animations */
+    .zone-highlight {
+      transition: all 0.3s ease;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .signal-flow {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.9s linear infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.35; }
+    }
+
+    .pulse-ring {
+      animation: pulseGlow 1.6s ease-in-out infinite;
+    }
+
+    .cascade-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 1rem 0;
+    }
+
+    .cascade-node {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      color: var(--navy-900);
+      padding: 0.38rem 0.72rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .cascade-node.highlight {
+      background: var(--teal-100);
+      border-color: var(--teal-600);
+      color: var(--teal-700);
+    }
+
+    .cascade-node.output {
+      background: var(--amber-100);
+      border-color: var(--amber-600);
+      color: var(--amber-700);
+    }
+
+    .cascade-node.blocked {
+      background: var(--rose-100);
+      border-color: var(--rose-600);
+      color: var(--rose-700);
+      text-decoration: line-through;
+    }
+
+    .cascade-arrow {
+      color: var(--slate-500);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .special-toggle-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--amber-50);
+      border: 1px solid #fcd34d;
+      margin-top: 0.85rem;
+    }
+
+    .notes-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--navy-800);
+      font-size: 0.88rem;
+      color: var(--navy-800);
+    }
+
+    .notes-box ul {
+      margin-left: 1.2rem;
+      margin-top: 0.4rem;
+    }
+
+    .notes-box li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* Challenge Mode Form */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      margin-bottom: 0.35rem;
+    }
+
+    .field-group select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      font-size: 0.86rem;
+      color: var(--navy-900);
+    }
+
+    .feedback-banner {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-banner.success {
+      background: var(--emerald-100);
+      border: 1px solid #34d399;
+      color: #065f46;
+    }
+    .feedback-banner.error {
+      background: var(--rose-100);
+      border: 1px solid #fb7185;
+      color: #9f1239;
+    }
+
+    /* ==========================================================================
+       TAB 2: TWO-SIGNAL INFLAMMASOME LAB
+       ========================================================================== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .signal-switch-card {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: #ffffff;
+      margin-bottom: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .signal-switch-card.on-s1 {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+    }
+
+    .signal-switch-card.on-s2 {
+      border-color: var(--amber-600);
+      background: var(--amber-50);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.45rem;
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-med);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    input:checked + .toggle-slider.teal { background-color: var(--teal-600); }
+    input:checked + .toggle-slider.amber { background-color: var(--amber-600); }
+    input:checked + .toggle-slider.rose { background-color: var(--rose-600); }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+    }
+
+    .outcome-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .metric-box {
+      padding: 0.7rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-500);
+    }
+
+    .metric-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+      color: var(--navy-900);
+    }
+
+    /* ==========================================================================
+       TAB 3: KNOCKOUT & CLINICAL PERTURBATION SIMULATOR
+       ========================================================================== */
+    .ko-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .choice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .choice-btn {
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy-800);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .choice-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .choice-btn.active {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .choice-btn.active-danger {
+      background: var(--rose-600);
+      border-color: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .clinical-box {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    /* ==========================================================================
+       TAB 4: PAMPS, DAMPS & INFLAMMATION RAPID DRILL
+       ========================================================================== */
+    .drill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .drill-grid { grid-template-columns: 1fr; }
+    }
+
+    .flashcard {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .flashcard-term {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 0.35rem;
+    }
+
+    .flashcard-hint {
+      font-size: 0.85rem;
+      color: var(--slate-600);
+    }
+
+    .sort-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .sort-btn {
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-med);
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sort-btn.pamp:hover {
+      border-color: var(--teal-600);
+      background: var(--teal-50);
+      color: var(--teal-700);
+    }
+
+    .sort-btn.damp:hover {
+      border-color: var(--amber-600);
+      background: var(--amber-50);
+      color: var(--amber-700);
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 0.9rem 0;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .step-dot.active {
+      background: var(--teal-600);
+      border-color: var(--teal-600);
+      color: #ffffff;
+    }
+
+    .signs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+
+    .sign-chip {
+      padding: 0.5rem 0.6rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      text-align: center;
+      font-size: 0.78rem;
+      transition: var(--transition);
+    }
+
+    .sign-chip.active {
+      background: var(--rose-50);
+      border-color: var(--rose-600);
+      color: var(--rose-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sign-chip strong {
+      display: block;
+      font-size: 0.82rem;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--slate-500);
+      border-top: 1px solid var(--border-light);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="course-badge">BIOS 355 &bull; Undergraduate Immunology</div>
+        <h1 class="app-title">PRR Signaling Workbench</h1>
+        <p class="app-subtitle">Interactive Sentinel Cell Recognition, Inflammasome Activation, Genetic Perturbations &amp; Inflammation</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <span class="pill" style="background:rgba(255,255,255,0.12); color:#e2e8f0;">Lectures 1.5 &amp; 1.6</span>
+        <span class="pill" style="background:rgba(13,148,136,0.25); color:#5eead4;">Self-Contained OER</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       TAB NAVIGATION
+       ====================================================================== -->
+  <nav class="tab-nav-wrap" aria-label="Workbench Modes">
+    <div class="tab-nav" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">
+        <span class="tab-num">1</span> PRR Pathway Explorer &amp; Builder
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">
+        <span class="tab-num">2</span> Two-Signal Inflammasome Lab
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">
+        <span class="tab-num">3</span> Knockout &amp; Clinical Simulator
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">
+        <span class="tab-num">4</span> PAMPs, DAMPs &amp; Inflammation
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       MAIN CONTENT
+       ====================================================================== -->
+  <main class="main-container">
+
+    <!-- ====================================================================
+         TAB 1: PRR PATHWAY EXPLORER & BUILDER
+         ==================================================================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+          <div>
+            <h2 class="card-title">Inside the Sentinel Cell: PRR Compartments &amp; Signaling</h2>
+            <p class="card-desc">Select a microbial ligand to trace its compartment, receptor, adaptor domain, and nuclear output—or switch to Challenge Mode to test yourself.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <span id="challengeScoreBadge" class="pill pill-indigo" style="display:none;">Score: 0 / 0</span>
+            <div class="segmented" role="group" aria-label="Explorer Mode">
+              <button id="btnStudyMode" class="active" type="button">Study Mode</button>
+              <button id="btnChallengeMode" type="button">Challenge Mode</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workbench-grid">
+        <!-- Left Sidebar: Stimulus Selector -->
+        <aside class="card">
+          <div class="card-header" style="margin-bottom:0.75rem;">
+            <h3 class="card-title" style="font-size:0.95rem;">Microbial / Danger Stimuli</h3>
+          </div>
+          <div id="stimulusList" class="stimulus-list"></div>
+        </aside>
+
+        <!-- Right Main Stage: Interactive Cell SVG + Details/Quiz -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 id="stageTitle" class="card-title">LPS (Gram-negative bacteria)</h3>
+              <p id="stageSubtitle" class="card-desc">Plasma Membrane &bull; TLR4 / MD-2 Complex</p>
+            </div>
+            <span id="stageCompartmentPill" class="pill pill-teal">Plasma Membrane</span>
+          </div>
+
+          <!-- Interactive Sentinel Cell Cross-Section SVG -->
+          <div class="cell-stage">
+            <svg id="cellSchematic" class="cell-svg" viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sentinel Immune Cell Cross-Section">
+              <defs>
+                <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+                </marker>
+                <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+                </marker>
+                <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                </marker>
+              </defs>
+
+              <!-- Extracellular Space -->
+              <rect x="0" y="0" width="760" height="82" fill="#f1f5f9" />
+              <text x="16" y="22" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">EXTRACELLULAR SPACE</text>
+
+              <!-- Plasma Membrane Band -->
+              <rect id="zone-pm" class="zone-highlight" x="0" y="76" width="760" height="18" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="615" y="89" font-size="10.5" font-weight="700" fill="#334155">PLASMA MEMBRANE</text>
+
+              <!-- Cytosol Background -->
+              <rect id="zone-cytosol" class="zone-highlight" x="0" y="94" width="760" height="296" fill="#ffffff" />
+              <text x="16" y="114" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">CYTOSOL</text>
+
+              <!-- Endosome Compartment -->
+              <g id="zone-endosome" class="zone-highlight">
+                <ellipse cx="145" cy="215" rx="108" ry="68" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" />
+                <ellipse cx="145" cy="215" rx="98" ry="59" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="145" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">ENDOSOME</text>
+              </g>
+
+              <!-- ER Compartment (for STING) -->
+              <g id="zone-er" class="zone-highlight">
+                <path d="M 415 210 Q 455 185 495 210 T 575 210 Q 595 225 575 245 T 495 245 T 415 245 Q 395 228 415 210 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+                <text x="495" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">ENDOPLASMIC RETICULUM (ER)</text>
+              </g>
+
+              <!-- Nucleus Compartment -->
+              <g id="zone-nucleus" class="zone-highlight">
+                <path d="M 160 390 Q 380 285 600 390 Z" fill="#eef2ff" stroke="#818cf8" stroke-width="3" />
+                <text x="380" y="376" text-anchor="middle" font-size="12" font-weight="800" fill="#3730a3" letter-spacing="0.06em">NUCLEUS (GENE TRANSCRIPTION)</text>
+              </g>
+
+              <!-- Dynamic Pathway Overlay Layer -->
+              <g id="pathwayLayer"></g>
+            </svg>
+          </div>
+
+          <!-- STUDY MODE CONTENT -->
+          <div id="studyModePanel">
+            <!-- Special Toggle Container (RIG-I Viral Evasion / cGAS-STING Direct CDN) -->
+            <div id="specialToggleContainer"></div>
+
+            <!-- Step-by-Step Cascade Pills -->
+            <div id="cascadeSteps" class="cascade-steps"></div>
+
+            <!-- Concise Lecture Notes -->
+            <div id="pathwayNotes" class="notes-box"></div>
+          </div>
+
+          <!-- CHALLENGE MODE CONTENT -->
+          <div id="challengeModePanel" style="display:none;">
+            <div style="margin-top:1rem; padding:0.85rem 1rem; background:var(--indigo-50); border:1px solid var(--indigo-100); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <strong style="color:var(--indigo-700); font-size:0.86rem;">Active Recall Challenge:</strong>
+                <span style="font-size:0.86rem; color:var(--navy-800);">Match the stimulus above to its exact compartment, receptor, adaptor/domain, and output.</span>
+              </div>
+              <button id="btnNextChallenge" class="btn btn-sm btn-navy" type="button">Random Stimulus</button>
+            </div>
+
+            <div class="challenge-grid">
+              <div class="field-group">
+                <label for="qCompartment">1. Cellular Compartment</label>
+                <select id="qCompartment">
+                  <option value="">-- Select Compartment --</option>
+                  <option value="Plasma Membrane">Plasma Membrane</option>
+                  <option value="Endosome">Endosome</option>
+                  <option value="Cytosol">Cytosol</option>
+                  <option value="Cytosol / ER">Cytosol / ER</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qReceptor">2. PRR / Receptor</label>
+                <select id="qReceptor">
+                  <option value="">-- Select Receptor --</option>
+                  <option value="TLR4 / MD-2">TLR4 / MD-2 (with LBP &amp; CD14)</option>
+                  <option value="TLR3">TLR3</option>
+                  <option value="TLR9">TLR9</option>
+                  <option value="Dectin-1 & Dectin-2 (CLRs)">Dectin-1 &amp; Dectin-2 (CLRs)</option>
+                  <option value="RIG-I (RLR)">RIG-I (RLR)</option>
+                  <option value="cGAS → STING">cGAS &rarr; STING</option>
+                  <option value="NOD1 / NOD2 (NLRs)">NOD1 / NOD2 (NLRs)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qAdaptor">3. Key Adaptor / Domain</label>
+                <select id="qAdaptor">
+                  <option value="">-- Select Adaptor / Domain --</option>
+                  <option value="MyD88 & TRIF (TIR domain)">MyD88 &amp; TRIF (TIR domain)</option>
+                  <option value="TRIF only (TIR domain)">TRIF only (TIR domain)</option>
+                  <option value="MyD88 & IRAK1/4 (direct IRF7)">MyD88 &amp; IRAK1/4 (direct IRF7)</option>
+                  <option value="ITAM / hemi-ITAM">ITAM / hemi-ITAM</option>
+                  <option value="CARDs">CARDs (Caspase Recruitment Domains)</option>
+                  <option value="cGAMP → STING → TBK1">cGAMP &rarr; STING &rarr; TBK1</option>
+                  <option value="LRRs + CARDs">LRRs + CARDs</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="qOutput">4. Primary Output</label>
+                <select id="qOutput">
+                  <option value="">-- Select Output --</option>
+                  <option value="NF-κB → Inflammatory cytokines (TNFα)">NF-&kappa;B &rarr; Inflammatory cytokines (TNF&alpha;)</option>
+                  <option value="IRF3 → Type I Interferons (IFNα/β)">IRF3 &rarr; Type I Interferons (IFN&alpha;/&beta;)</option>
+                  <option value="IRF7 → Type I Interferons (IFNα/β)">IRF7 &rarr; Type I Interferons (IFN&alpha;/&beta;)</option>
+                  <option value="Proinflammatory cytokines & ROS (Phagocytosis)">Proinflammatory cytokines &amp; ROS (Phagocytosis)</option>
+                  <option value="Antiviral response">Antiviral response</option>
+                  <option value="NF-κB activation">NF-&kappa;B activation</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+              <button id="btnCheckChallenge" class="btn btn-primary" type="button">Check Answer</button>
+              <button id="btnResetChallenge" class="btn" type="button">Clear Selections</button>
+            </div>
+            <div id="challengeFeedback" class="feedback-banner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: TWO-SIGNAL INFLAMMASOME LAB
+         ==================================================================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="lab-grid">
+        <!-- Left Controls -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">NLRP3 Two-Signal Controls</h2>
+              <p class="card-desc">Toggle Signal 1 and Signal 2 independently to observe why both are required for mature IL-1&beta; / IL-18 release and pyroptosis.</p>
+            </div>
+          </div>
+
+          <!-- Signal 1 Switch -->
+          <div id="s1Card" class="signal-switch-card">
+            <div class="switch-row">
+              <div>
+                <span class="pill pill-teal">SIGNAL 1: PRIMING</span>
+                <h3 style="font-size:0.95rem; margin-top:0.35rem;">TLR Stimulation &rarr; NF-&kappa;B</h3>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle Signal 1 Priming">
+                <input type="checkbox" id="toggleSignal1" />
+                <span class="toggle-slider teal"></span>
+              </label>
+            </div>
+            <p style="font-size:0.82rem; color:var(--slate-600);">
+              Induces transcription of inactive <strong>pro-IL-1&beta;</strong> and <strong>pro-IL-18</strong> in the cytoplasm.
+            </p>
+          </div>
+
+          <!-- Signal 2 Switch -->
+          <div id="s2Card" class="signal-switch-card">
+            <div class="switch-row">
+              <div>
+                <span class="pill pill-amber">SIGNAL 2: ACTIVATION</span>
+                <h3 style="font-size:0.95rem; margin-top:0.35rem;">Cellular Stress (K<sup>+</sup> Efflux &amp; ROS)</h3>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle Signal 2 Activation">
+                <input type="checkbox" id="toggleSignal2" />
+                <span class="toggle-slider amber"></span>
+              </label>
+            </div>
+            <p style="font-size:0.82rem; color:var(--slate-600);">
+              <strong>Note:</strong> NLRP3 does <em>not</em> directly recognize microbial components. Reduced intracellular K<sup>+</sup> and increased ROS trigger NLRP3 oligomerization &rarr; <strong>Caspase-1</strong> activation.
+            </p>
+          </div>
+
+          <div class="notes-box" style="margin-top:0.5rem;">
+            <strong>Key Lecture Takeaway:</strong>
+            <ul>
+              <li>Caspase-1 is a protease that cleaves <strong>pro-IL-1&beta;</strong>, <strong>pro-IL-18</strong>, and <strong>Gasdermin D</strong>.</li>
+              <li>Cleaved Gasdermin D forms membrane pores &rarr; <strong>Pyroptosis ("fiery death")</strong>, releasing mature cytokines, DAMPs, and exposing hidden intracellular pathogens.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right Animated Lab Diagram & Status -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Sentinel Cell Response</h2>
+              <p id="inflammasomeStatusTitle" class="card-desc">Resting Cell &mdash; No priming or inflammasome assembly.</p>
+            </div>
+            <span id="inflammasomeStatePill" class="pill pill-slate">Resting</span>
+          </div>
+
+          <div class="cell-stage">
+            <svg id="inflammasomeSvg" class="cell-svg" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two-Signal Inflammasome Diagram">
+              <!-- Extracellular -->
+              <rect x="0" y="0" width="700" height="72" fill="#f1f5f9" />
+              <text x="16" y="20" font-size="11" font-weight="700" fill="#64748b">EXTRACELLULAR SPACE</text>
+              <!-- Membrane -->
+              <rect x="0" y="66" width="700" height="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
+              <!-- Cytosol -->
+              <rect x="0" y="82" width="700" height="258" fill="#ffffff" />
+              <!-- Nucleus -->
+              <path d="M 70 340 Q 210 250 350 340 Z" fill="#eef2ff" stroke="#818cf8" stroke-width="2.5" />
+              <text x="210" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">NUCLEUS (pro-IL-1β / pro-IL-18 genes)</text>
+
+              <!-- Dynamic Layer -->
+              <g id="inflammasomeLayer"></g>
+            </svg>
+          </div>
+
+          <div class="outcome-metrics">
+            <div class="metric-box">
+              <div class="metric-label">pro-IL-1&beta; / pro-IL-18</div>
+              <div id="mProCytokines" class="metric-val">Absent</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">NLRP3 &amp; Caspase-1</div>
+              <div id="mCaspase" class="metric-val">Inactive</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Gasdermin D Pore</div>
+              <div id="mPore" class="metric-val">None</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Mature Cytokine Release</div>
+              <div id="mRelease" class="metric-val">None</div>
+            </div>
+          </div>
+
+          <div id="inflammasomeSummary" class="notes-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: KNOCKOUT & CLINICAL PERTURBATION SIMULATOR
+         ==================================================================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Genetic Knockout &amp; Clinical Perturbation Simulator</h2>
+            <p class="card-desc">Select a patient genotype and challenge their innate immune cells with a TLR ligand to see where signaling breaks vs. remains intact.</p>
+          </div>
+          <span id="koGenotypePill" class="pill pill-teal">Wild-Type (Intact)</span>
+        </div>
+
+        <div class="ko-controls">
+          <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">1. Select Genetic Background</div>
+            <div id="genotypeBtns" class="choice-grid">
+              <button class="choice-btn active" data-geno="wt" type="button">Wild-Type</button>
+              <button class="choice-btn" data-geno="myd88" type="button">MyD88 Mutation</button>
+              <button class="choice-btn" data-geno="irak4" type="button">IRAK4 Mutation</button>
+              <button class="choice-btn" data-geno="ikk" type="button">IKK Mutation</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">2. Test Microbial Stimulus</div>
+            <div id="koStimulusBtns" class="choice-grid">
+              <button class="choice-btn active" data-stim="lps" type="button">LPS (TLR4)</button>
+              <button class="choice-btn" data-stim="dsrna" type="button">dsRNA (TLR3)</button>
+              <button class="choice-btn" data-stim="cpg" type="button">CpG DNA (TLR9)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Knockout Pathway SVG -->
+        <div class="cell-stage">
+          <svg id="koSvg" class="cell-svg" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knockout Pathway Diagram">
+            <g id="koLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Clinical Phenotype Readout -->
+        <div class="clinical-box">
+          <div>
+            <span class="pill pill-indigo" style="margin-bottom:0.4rem;">Pathway Status</span>
+            <p id="koPathwayReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
+          </div>
+          <div>
+            <span class="pill pill-rose" style="margin-bottom:0.4rem;">Clinical Phenotype (Lecture 1.5)</span>
+            <p id="koClinicalReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: PAMPS, DAMPS & INFLAMMATION RAPID DRILL
+         ==================================================================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="drill-grid">
+        <!-- Module 4A: PAMP vs DAMP Sorter -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">PAMP vs. DAMP Sorter</h2>
+              <p class="card-desc">Polly Matzinger's Danger Theory (1994): Classify each molecule as an infectious PAMP or endogenous DAMP.</p>
+            </div>
+            <span id="sorterScorePill" class="pill pill-indigo">Score: 0 / 0</span>
+          </div>
+
+          <div id="sorterCardArea">
+            <div class="flashcard">
+              <span id="cardCounter" class="pill pill-slate" style="margin-bottom:0.6rem;">Card 1 of 8</span>
+              <div id="cardTerm" class="flashcard-term">Extracellular ATP</div>
+              <div id="cardHint" class="flashcard-hint">Normally restricted inside the cell; released upon cellular lysis or injury.</div>
+            </div>
+
+            <div class="sort-actions">
+              <button id="btnSortPamp" class="sort-btn pamp" type="button">PAMP<br><span style="font-size:0.75rem; font-weight:500;">Pathogen / Infection</span></button>
+              <button id="btnSortDamp" class="sort-btn damp" type="button">DAMP<br><span style="font-size:0.75rem; font-weight:500;">Damage / Danger</span></button>
+            </div>
+
+            <div id="sorterFeedback" class="feedback-banner"></div>
+
+            <div style="margin-top:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+              <button id="btnRestartSorter" class="btn btn-sm" type="button">Restart Deck</button>
+              <button id="btnNextCard" class="btn btn-sm btn-navy" type="button" style="display:none;">Next Card &rarr;</button>
+            </div>
+          </div>
+
+          <div class="notes-box" style="margin-top:1rem;">
+            <strong>Danger Theory Essentials:</strong>
+            <ul>
+              <li><strong>DAMPs</strong> (Damage-Associated Molecular Patterns) can trigger inflammation in the <em>absence</em> of infection (sterile injury, radiation, drugs).</li>
+              <li><strong>PAMPs</strong> are present during an infection. Multiple PRRs recognize <strong>both</strong> PAMPs and DAMPs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Module 4B: Inflammation Cascade & 5 Cardinal Signs -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Inflammation Cascade &amp; 5 Cardinal Signs</h2>
+              <p class="card-desc">Step through how macrophage cytokines &amp; chemokines drive vascular changes and clinical signs.</p>
+            </div>
+            <span id="inflStepPill" class="pill pill-rose">Step 1 of 4</span>
+          </div>
+
+          <!-- Animated Blood Vessel & Tissue SVG -->
+          <div class="cell-stage">
+            <svg id="inflSvg" class="cell-svg" viewBox="0 0 560 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inflammation Cascade Diagram">
+              <g id="inflLayer"></g>
+            </svg>
+          </div>
+
+          <!-- Stepper Controls -->
+          <div class="stepper-controls">
+            <button id="btnInflPrev" class="btn btn-sm" type="button">&larr; Prev</button>
+            <div class="step-dots" id="inflStepDots">
+              <button class="step-dot active" data-step="0" type="button">1</button>
+              <button class="step-dot" data-step="1" type="button">2</button>
+              <button class="step-dot" data-step="2" type="button">3</button>
+              <button class="step-dot" data-step="3" type="button">4</button>
+            </div>
+            <button id="btnInflNext" class="btn btn-sm btn-primary" type="button">Next &rarr;</button>
+          </div>
+
+          <div id="inflStepDesc" class="notes-box" style="margin-top:0.5rem;"></div>
+
+          <!-- 5 Cardinal Signs Chips -->
+          <div style="margin-top:0.9rem; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">
+            Five Cardinal Signs of Inflammation
+          </div>
+          <div class="signs-grid" id="cardinalSignsGrid">
+            <div class="sign-chip" data-sign="heat"><strong>Heat</strong>calor</div>
+            <div class="sign-chip" data-sign="redness"><strong>Redness</strong>rubor</div>
+            <div class="sign-chip" data-sign="swelling"><strong>Swelling</strong>tumor</div>
+            <div class="sign-chip" data-sign="pain"><strong>Pain</strong>dolor</div>
+            <div class="sign-chip" data-sign="loss"><strong>Loss of Function</strong>temp. or perm.</div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--slate-500); margin-top:0.65rem;">
+            Inflammation can be <strong>acute</strong> (immediate) or <strong>chronic</strong> (constant); loss of function can be temporary or permanent.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    PRR Signaling Workbench &bull; Designed for Undergraduate Immunology (BIOS 355) &bull; Lectures 1.5 &amp; 1.6
+  </footer>
+
+  <!-- ======================================================================
+       JAVASCRIPT LOGIC (Zero External Dependencies)
+       ====================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ====================================================================
+         GLOBAL TAB SWITCHING
+         ==================================================================== */
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          tabButtons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          tabPanels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          document.getElementById(targetId).classList.add("active");
+        });
+      });
+
+      /* ====================================================================
+         TAB 1 DATA & LOGIC: PRR PATHWAY EXPLORER & BUILDER
+         ==================================================================== */
+      const pathways = [
+        {
+          id: "lps",
+          name: "LPS (Gram-negative bacteria)",
+          shortMeta: "Plasma Membrane • TLR4 / MD-2",
+          compartment: "Plasma Membrane",
+          receptor: "TLR4 / MD-2",
+          adaptor: "MyD88 & TRIF (TIR domain)",
+          output: "NF-κB → Inflammatory cytokines (TNFα)",
+          zoneId: "zone-pm",
+          steps: [
+            "Free LPS + LBP",
+            "CD14",
+            "TLR4 / MD-2 (LRR + TIR)",
+            "MyD88 (Death Domain) & TRIF",
+            "IRAK1 / IRAK4 → TRAF6",
+            "Poly-Ub TAB1/2 & TAK1 → IKK",
+            "IκB Phosphorylation & Degradation",
+            "NF-κB → Nucleus → TNFα"
+          ],
+          notes: [
+            "<strong>Accessory Proteins:</strong> LBP (LPS-binding protein) binds free LPS in blood and transfers it to CD14, which colocalizes with TLR4 and transfers LPS to TLR4/MD-2.",
+            "<strong>Structure:</strong> Extracellular LRR (leucine-rich repeat) motif binds ligand; intracellular TIR domain recruits both <strong>MyD88</strong> and <strong>TRIF</strong>.",
+            "<strong>NF-κB Activation:</strong> MyD88 N-terminal death domain recruits IRAK1/4 → TRAF6 → polyubiquitination of TAB1/2 & TAK1 → TAK1 phosphorylates IKK → IKK phosphorylates IκB → IκB degrades, freeing NF-κB to enter the nucleus and drive inflammatory cytokines (e.g., <strong>TNFα</strong>)."
+          ]
+        },
+        {
+          id: "dsrna",
+          name: "dsRNA (Viruses)",
+          shortMeta: "Endosome • TLR3",
+          compartment: "Endosome",
+          receptor: "TLR3",
+          adaptor: "TRIF only (TIR domain)",
+          output: "IRF3 → Type I Interferons (IFNα/β)",
+          zoneId: "zone-endosome",
+          steps: [
+            "Viral dsRNA (Endosome)",
+            "TLR3 (TIR domain)",
+            "TRIF (only)",
+            "IRF3 Phosphorylation",
+            "IRF3 → Nucleus",
+            "Type I Interferons (IFNα & IFNβ)"
+          ],
+          notes: [
+            "<strong>Compartment:</strong> TLR3 resides in endosomal compartments to detect internalized viral double-stranded RNA.",
+            "<strong>Adaptor Specificity:</strong> Unlike most TLRs, TLR3 interacts <strong>only with TRIF</strong> (independent of MyD88).",
+            "<strong>Antiviral Output:</strong> Downstream phosphorylation activates <strong>IRF3</strong>, which translocates to the nucleus to induce Type I Interferons (<strong>IFNα</strong> and <strong>IFNβ</strong>)."
+          ]
+        },
+        {
+          id: "cpg",
+          name: "Unmethylated CpG DNA",
+          shortMeta: "Endosome • TLR9",
+          compartment: "Endosome",
+          receptor: "TLR9",
+          adaptor: "MyD88 & IRAK1/4 (direct IRF7)",
+          output: "IRF7 → Type I Interferons (IFNα/β)",
+          zoneId: "zone-endosome",
+          steps: [
+            "Unmethylated CpG DNA (Bacteria / DNA Viruses)",
+            "TLR9 (Endosome)",
+            "MyD88 + IRAK1/4",
+            "Direct Phosphorylation of IRF7",
+            "IRF7 → Nucleus",
+            "Type I Interferons (IFNα & IFNβ)"
+          ],
+          notes: [
+            "<strong>Ligand:</strong> Recognizes DNA with unmethylated CpG motifs from bacteria and DNA viruses inside endosomes.",
+            "<strong>Unique Shortcut:</strong> TLR9 recruits MyD88 and IRAK1/4; instead of going through IKK/IκB degradation, <strong>IRAK1/4 directly phosphorylates IRF7</strong>.",
+            "<strong>Antiviral Output:</strong> Phosphorylated IRF7 translocates into the nucleus to drive Type I Interferon (IFNα / IFNβ) transcription."
+          ]
+        },
+        {
+          id: "fungi",
+          name: "Fungal β-glucans & α-mannans",
+          shortMeta: "Plasma Membrane • CLRs (Dectin-1 / 2)",
+          compartment: "Plasma Membrane",
+          receptor: "Dectin-1 & Dectin-2 (CLRs)",
+          adaptor: "ITAM / hemi-ITAM",
+          output: "Proinflammatory cytokines & ROS (Phagocytosis)",
+          zoneId: "zone-pm",
+          steps: [
+            "Fungal β-glucans / α-mannans",
+            "Dectin-1 (hemi-ITAM) / Dectin-2 (+ co-receptor)",
+            "ITAM Signaling",
+            "Phagocytosis + Cytokines & ROS"
+          ],
+          notes: [
+            "<strong>Dectin-1:</strong> Recognizes fungal cell-wall <strong>β-glucans</strong>, triggers <strong>phagocytosis</strong>, and has a <strong>hemi-ITAM</strong> so receptors must couple to recruit signaling molecules.",
+            "<strong>Dectin-2:</strong> Recognizes <strong>α-mannans</strong> and high mannose-type carbohydrates; lacks an ITAM domain so it uses co-receptors to recruit signaling molecules.",
+            "<strong>Output:</strong> Differently from TLRs (which use TIR domains), Dectins signal via ITAMs to produce proinflammatory cytokines and <strong>Reactive Oxygen Species (ROS)</strong>."
+          ]
+        },
+        {
+          id: "rigi",
+          name: "Uncapped 5'-ppp dsRNA (RNA Viruses)",
+          shortMeta: "Cytosol • RIG-I (RLR)",
+          compartment: "Cytosol",
+          receptor: "RIG-I (RLR)",
+          adaptor: "CARDs",
+          output: "Antiviral response",
+          zoneId: "zone-cytosol",
+          hasToggle: "viralEvasion",
+          steps: [
+            "Uncapped 5'-triphosphate dsRNA",
+            "RIG-I (Cytosolic RLR)",
+            "CARDs (Caspase Recruitment Domains)",
+            "Antiviral Response"
+          ],
+          notes: [
+            "<strong>Self vs. Viral RNA:</strong> Host nuclear RNA has a 5'-triphosphate group capped with <strong>7-methylguanosine</strong>. RNA viruses replicating in the cytoplasm lack this cap.",
+            "<strong>Signaling Domain:</strong> RIG-I signals via <strong>CARDs</strong> (Caspase Recruitment Domains), which are functionally similar to the death domain of MyD88 and interact with other CARDs.",
+            "<strong>Viral Evasion:</strong> Poliovirus and Hepatitis A attach a viral protein as a cap mimic to avoid RIG-I activation."
+          ]
+        },
+        {
+          id: "cgas",
+          name: "Cytosolic DNA / Cyclic Dinucleotides",
+          shortMeta: "Cytosol / ER • cGAS → STING",
+          compartment: "Cytosol / ER",
+          receptor: "cGAS → STING",
+          adaptor: "cGAMP → STING → TBK1",
+          output: "IRF3 → Type I Interferons (IFNα/β)",
+          zoneId: "zone-er",
+          hasToggle: "directCdn",
+          steps: [
+            "Cytosolic DNA (Viral / Bacterial / Parasitic)",
+            "cGAS",
+            "Second Messenger: cGAMP",
+            "STING (ER Membrane)",
+            "TBK1 → IRF3 Phosphorylation",
+            "Type I Interferons"
+          ],
+          notes: [
+            "<strong>Compartmentalization:</strong> Eukaryotic DNA should be restricted to the nucleus; cytosolic DNA signals infection.",
+            "<strong>Second Messenger:</strong> cGAS produces <strong>cGAMP</strong> (cyclic GMP-AMP), which binds <strong>STING</strong> on the ER, causing conformational change, recruitment of <strong>TBK1</strong>, and phosphorylation of <strong>IRF3</strong>.",
+            "<strong>Direct Activation:</strong> Microbes can also release cyclic dinucleotides that directly activate STING, bypassing cGAS."
+          ]
+        },
+        {
+          id: "nod",
+          name: "Bacterial Peptidoglycans",
+          shortMeta: "Cytosol • NOD1 / NOD2 (NLRs)",
+          compartment: "Cytosol",
+          receptor: "NOD1 / NOD2 (NLRs)",
+          adaptor: "LRRs + CARDs",
+          output: "NF-κB activation",
+          zoneId: "zone-cytosol",
+          steps: [
+            "Bacterial Peptidoglycans",
+            "NOD1 / NOD2 (LRRs + CARDs)",
+            "Downstream CARD Signaling",
+            "NF-κB → Nucleus"
+          ],
+          notes: [
+            "<strong>Structure:</strong> All NLRs possess <strong>leucine-rich repeats (LRRs)</strong> like TLRs; NOD1 and NOD2 also contain <strong>CARDs</strong>.",
+            "<strong>Expression:</strong> Found in cells routinely exposed to bacteria (epithelial cells, macrophages, dendritic cells).",
+            "<strong>Output:</strong> Like TLR signaling, activation of NOD1/NOD2 leads to <strong>NF-κB activation</strong>."
+          ]
+        }
+      ];
+
+      let activePathwayId = "lps";
+      let explorerMode = "study"; // "study" | "challenge"
+      let viralEvasionOn = false;
+      let directCdnOn = false;
+      let challengeScore = 0;
+      let challengeAttempts = 0;
+
+      const stimulusListEl = document.getElementById("stimulusList");
+      const stageTitleEl = document.getElementById("stageTitle");
+      const stageSubtitleEl = document.getElementById("stageSubtitle");
+      const stageCompPillEl = document.getElementById("stageCompartmentPill");
+      const pathwayLayerEl = document.getElementById("pathwayLayer");
+      const cascadeStepsEl = document.getElementById("cascadeSteps");
+      const pathwayNotesEl = document.getElementById("pathwayNotes");
+      const specialToggleEl = document.getElementById("specialToggleContainer");
+
+      const studyModePanel = document.getElementById("studyModePanel");
+      const challengeModePanel = document.getElementById("challengeModePanel");
+      const challengeScoreBadge = document.getElementById("challengeScoreBadge");
+      const challengeFeedback = document.getElementById("challengeFeedback");
+
+      function renderStimulusButtons() {
+        stimulusListEl.innerHTML = "";
+        pathways.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stimulus-btn" + (p.id === activePathwayId ? " active" : "");
+          btn.innerHTML = `<span class="stimulus-name">${p.name}</span>
+                           <span class="stimulus-meta">${explorerMode === "study" ? p.shortMeta : "Click to quiz this stimulus"}</span>`;
+          btn.addEventListener("click", () => {
+            activePathwayId = p.id;
+            viralEvasionOn = false;
+            directCdnOn = false;
+            clearChallengeForm();
+            renderTab1();
+          });
+          stimulusListEl.appendChild(btn);
+        });
+      }
+
+      function highlightZone(zoneId) {
+        ["zone-pm", "zone-endosome", "zone-cytosol", "zone-er", "zone-nucleus"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.style.opacity = "1";
+          if (id === "zone-pm") el.setAttribute("fill", "#cbd5e1");
+          if (id === "zone-cytosol") el.setAttribute("fill", "#ffffff");
+        });
+        if (explorerMode === "study" && zoneId) {
+          if (zoneId === "zone-pm") {
+            document.getElementById("zone-pm").setAttribute("fill", "#99f6e4");
+          } else if (zoneId === "zone-cytosol") {
+            document.getElementById("zone-cytosol").setAttribute("fill", "#f0fdfa");
+          }
+        }
+      }
+
+      function renderCellSvg(p) {
+        if (explorerMode === "challenge") {
+          // Neutral schematic in Challenge Mode so we don't give away the answer
+          pathwayLayerEl.innerHTML = `
+            <rect x="235" y="18" width="290" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+            <text x="380" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Stimulus: ${p.name}</text>
+            <text x="380" y="205" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b">Challenge Mode Active — Select the pathway below</text>
+          `;
+          return;
+        }
+
+        let svg = "";
+        if (p.id === "lps") {
+          svg = `
+            <rect x="245" y="12" width="110" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="300" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">LPS + LBP</text>
+            <path d="M 355 26 L 395 26" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="400" y="12" width="66" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="433" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">CD14</text>
+            <path d="M 433 40 L 433 64" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="370" y="66" width="126" height="36" rx="10" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="433" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TLR4 / MD-2 (TIR)</text>
+            <path d="M 410 102 L 340 148" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <path d="M 456 102 L 545 148" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 3"/>
+            <rect x="260" y="150" width="155" height="32" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+            <text x="337" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">MyD88 → IRAK1/4 → TRAF6</text>
+            <rect x="505" y="150" width="82" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+            <text x="546" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TRIF</text>
+            <path d="M 337 182 L 337 215" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="255" y="218" width="165" height="32" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+            <text x="337" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">TAK1 → IKK → IκB Degraded</text>
+            <path d="M 337 250 L 370 310" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="295" y="314" width="170" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="380" y="334" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">NF-κB → TNFα / Cytokines</text>
+          `;
+        } else if (p.id === "dsrna") {
+          svg = `
+            <circle cx="145" cy="212" r="22" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="145" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">dsRNA</text>
+            <rect x="208" y="198" width="76" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="246" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TLR3</text>
+            <path d="M 284 213 L 335 213" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="340" y="198" width="94" height="30" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+            <text x="387" y="217" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">TRIF (Only)</text>
+            <path d="M 387 228 L 387 262" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="330" y="266" width="114" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="387" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">P-IRF3</text>
+            <path d="M 387 294 L 387 315" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="285" y="318" width="205" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I IFNs (IFNα &amp; IFNβ)</text>
+          `;
+        } else if (p.id === "cpg") {
+          svg = `
+            <circle cx="145" cy="212" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="145" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">CpG DNA</text>
+            <rect x="208" y="198" width="76" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="246" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TLR9</text>
+            <path d="M 284 213 L 330 213" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="335" y="198" width="128" height="30" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+            <text x="399" y="217" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">MyD88 + IRAK1/4</text>
+            <path d="M 399 228 L 399 262" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="315" y="266" width="168" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+            <text x="399" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">Direct P-IRF7 (no IKK/IκB)</text>
+            <path d="M 399 294 L 399 315" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="295" y="318" width="208" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="399" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I IFNs (IFNα &amp; IFNβ)</text>
+          `;
+        } else if (p.id === "fungi") {
+          svg = `
+            <rect x="240" y="14" width="130" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="305" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">β-glucans (Fungi)</text>
+            <rect x="420" y="14" width="135" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="487" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">α-mannans (Fungi)</text>
+            <path d="M 305 42 L 305 64" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <path d="M 487 42 L 487 64" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="240" y="66" width="130" height="36" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="305" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Dectin-1 (hemi-ITAM)</text>
+            <rect x="412" y="66" width="150" height="36" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="487" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">Dectin-2 (+ Co-receptor)</text>
+            <path d="M 305 102 L 370 155" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <path d="M 487 102 L 420 155" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="315" y="158" width="160" height="32" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+            <text x="395" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">ITAM Signaling Cascade</text>
+            <path d="M 395 190 L 395 230" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="260" y="234" width="270" height="34" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="395" y="255" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Phagocytosis + Cytokines &amp; ROS</text>
+          `;
+        } else if (p.id === "rigi") {
+          if (viralEvasionOn) {
+            svg = `
+              <rect x="275" y="122" width="210" height="34" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+              <text x="380" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#9f1239">Viral Protein Cap Mimic (Polio / Hep A)</text>
+              <line x1="380" y1="156" x2="380" y2="195" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 4"/>
+              <text x="380" y="182" text-anchor="middle" font-size="16" font-weight="900" fill="#e11d48">✕ EVADED</text>
+              <rect x="305" y="200" width="150" height="34" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+              <text x="380" y="221" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">RIG-I (Not Activated)</text>
+              <rect x="285" y="316" width="190" height="30" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="380" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">Antiviral Signal OFF</text>
+            `;
+          } else {
+            svg = `
+              <rect x="280" y="122" width="200" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="380" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Uncapped 5'-ppp dsRNA</text>
+              <path d="M 380 154 L 380 184" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <rect x="300" y="188" width="160" height="34" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+              <text x="380" y="209" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">RIG-I (Cytosolic RLR)</text>
+              <path d="M 380 222 L 380 254" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <rect x="295" y="258" width="170" height="30" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+              <text x="380" y="277" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">CARDs Signaling</text>
+              <path d="M 380 288 L 380 314" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+              <rect x="295" y="318" width="170" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="380" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Antiviral Response</text>
+            `;
+          }
+        } else if (p.id === "cgas") {
+          if (directCdnOn) {
+            svg = `
+              <rect x="260" y="122" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="357" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Bacterial Cyclic Dinucleotides</text>
+              <path d="M 390 152 L 470 190" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+              <rect x="445" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+              <text x="495" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
+              <path d="M 495 222 L 445 268" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
+              <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+              <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
+            `;
+          } else {
+            svg = `
+              <rect x="255" y="114" width="115" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="312" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Cytosolic DNA</text>
+              <path d="M 312 142 L 312 162" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <rect x="268" y="166" width="88" height="28" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+              <text x="312" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">cGAS</text>
+              <path d="M 356 180 L 442 204" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <text x="396" y="182" font-size="10.5" font-weight="700" fill="#0f766e">cGAMP</text>
+              <rect x="445" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+              <text x="495" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
+              <path d="M 495 222 L 445 268" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+              <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+              <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
+              <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+              <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
+            `;
+          }
+        } else if (p.id === "nod") {
+          svg = `
+            <rect x="285" y="122" width="190" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="380" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Bacterial Peptidoglycans</text>
+            <path d="M 380 154 L 380 186" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+            <rect x="285" y="190" width="190" height="34" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+            <text x="380" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">NOD1 / NOD2 (LRRs + CARDs)</text>
+            <path d="M 380 224 L 380 314" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+            <rect x="295" y="318" width="170" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="380" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">NF-κB Activation</text>
+          `;
+        }
+        pathwayLayerEl.innerHTML = svg;
+      }
+
+      function renderSpecialToggle(p) {
+        if (p.hasToggle === "viralEvasion") {
+          specialToggleEl.innerHTML = `
+            <div class="special-toggle-box">
+              <div>
+                <strong style="font-size:0.86rem; color:#92400e;">Viral Evasion Toggle (Poliovirus / Hepatitis A)</strong>
+                <div style="font-size:0.8rem; color:#78350f;">Attach a viral protein as a 7-methylguanosine cap mimic to avoid RIG-I detection.</div>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle Viral Evasion">
+                <input type="checkbox" id="chkViralEvasion" ${viralEvasionOn ? "checked" : ""} />
+                <span class="toggle-slider rose"></span>
+              </label>
+            </div>
+          `;
+          document.getElementById("chkViralEvasion").addEventListener("change", (e) => {
+            viralEvasionOn = e.target.checked;
+            renderTab1();
+          });
+        } else if (p.hasToggle === "directCdn") {
+          specialToggleEl.innerHTML = `
+            <div class="special-toggle-box">
+              <div>
+                <strong style="font-size:0.86rem; color:#92400e;">Direct Bacterial Cyclic Dinucleotides Toggle</strong>
+                <div style="font-size:0.8rem; color:#78350f;">Bypass cGAS and activate ER-resident STING directly with microbial cyclic dinucleotides.</div>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle Direct Bacterial Cyclic Dinucleotides">
+                <input type="checkbox" id="chkDirectCdn" ${directCdnOn ? "checked" : ""} />
+                <span class="toggle-slider amber"></span>
+              </label>
+            </div>
+          `;
+          document.getElementById("chkDirectCdn").addEventListener("change", (e) => {
+            directCdnOn = e.target.checked;
+            renderTab1();
+          });
+        } else {
+          specialToggleEl.innerHTML = "";
+        }
+      }
+
+      function renderTab1() {
+        const p = pathways.find((item) => item.id === activePathwayId);
+        renderStimulusButtons();
+
+        stageTitleEl.textContent = p.name;
+        if (explorerMode === "study") {
+          stageSubtitleEl.textContent = p.shortMeta;
+          stageCompPillEl.textContent = p.compartment;
+          stageCompPillEl.style.display = "inline-flex";
+          studyModePanel.style.display = "block";
+          challengeModePanel.style.display = "none";
+          challengeScoreBadge.style.display = "none";
+
+          highlightZone(p.zoneId);
+          renderCellSvg(p);
+          renderSpecialToggle(p);
+
+          // Render cascade pills
+          let stepsToRender = p.steps;
+          if (p.id === "rigi" && viralEvasionOn) {
+            stepsToRender = ["Viral Protein-Capped RNA", "RIG-I (Evaded)", "Antiviral Signal OFF"];
+          } else if (p.id === "cgas" && directCdnOn) {
+            stepsToRender = ["Bacterial Cyclic Dinucleotides", "STING (Direct Activation)", "TBK1 → IRF3 Phosphorylation", "Type I Interferons"];
+          }
+
+          cascadeStepsEl.innerHTML = stepsToRender
+            .map((s, idx) => {
+              let cls = "cascade-node";
+              if (p.id === "rigi" && viralEvasionOn && idx > 0) cls += " blocked";
+              else if (idx === stepsToRender.length - 1) cls += " output";
+              else if (idx === 1 || idx === 2) cls += " highlight";
+              const arrow = idx < stepsToRender.length - 1 ? `<span class="cascade-arrow">&rarr;</span>` : "";
+              return `<span class="${cls}">${s}</span>${arrow}`;
+            })
+            .join("");
+
+          pathwayNotesEl.innerHTML = `<strong>Key Mechanisms:</strong><ul>${p.notes.map((n) => `<li>${n}</li>`).join("")}</ul>`;
+        } else {
+          stageSubtitleEl.textContent = "Identify the compartment, receptor, adaptor/domain, and output";
+          stageCompPillEl.style.display = "none";
+          studyModePanel.style.display = "none";
+          challengeModePanel.style.display = "block";
+          challengeScoreBadge.style.display = "inline-flex";
+          challengeScoreBadge.textContent = `Score: ${challengeScore} / ${challengeAttempts}`;
+
+          highlightZone(null);
+          renderCellSvg(p);
+        }
+      }
+
+      function clearChallengeForm() {
+        document.getElementById("qCompartment").value = "";
+        document.getElementById("qReceptor").value = "";
+        document.getElementById("qAdaptor").value = "";
+        document.getElementById("qOutput").value = "";
+        challengeFeedback.className = "feedback-banner";
+        challengeFeedback.textContent = "";
+      }
+
+      document.getElementById("btnStudyMode").addEventListener("click", () => {
+        explorerMode = "study";
+        document.getElementById("btnStudyMode").classList.add("active");
+        document.getElementById("btnChallengeMode").classList.remove("active");
+        renderTab1();
+      });
+
+      document.getElementById("btnChallengeMode").addEventListener("click", () => {
+        explorerMode = "challenge";
+        document.getElementById("btnChallengeMode").classList.add("active");
+        document.getElementById("btnStudyMode").classList.remove("active");
+        clearChallengeForm();
+        renderTab1();
+      });
+
+      document.getElementById("btnResetChallenge").addEventListener("click", clearChallengeForm);
+
+      document.getElementById("btnNextChallenge").addEventListener("click", () => {
+        const others = pathways.filter((p) => p.id !== activePathwayId);
+        const pick = others[Math.floor(Math.random() * others.length)];
+        activePathwayId = pick.id;
+        clearChallengeForm();
+        renderTab1();
+      });
+
+      document.getElementById("btnCheckChallenge").addEventListener("click", () => {
+        const p = pathways.find((item) => item.id === activePathwayId);
+        const c = document.getElementById("qCompartment").value;
+        const r = document.getElementById("qReceptor").value;
+        const a = document.getElementById("qAdaptor").value;
+        const o = document.getElementById("qOutput").value;
+
+        if (!c || !r || !a || !o) {
+          challengeFeedback.className = "feedback-banner show error";
+          challengeFeedback.textContent = "Please complete all 4 dropdowns before checking your answer.";
+          return;
+        }
+
+        challengeAttempts++;
+        const wrongs = [];
+        if (c !== p.compartment) wrongs.push(`Compartment (expected: ${p.compartment})`);
+        if (r !== p.receptor) wrongs.push(`Receptor (expected: ${p.receptor})`);
+        if (a !== p.adaptor) wrongs.push(`Adaptor/Domain (expected: ${p.adaptor})`);
+        if (o !== p.output) wrongs.push(`Output (expected: ${p.output})`);
+
+        if (wrongs.length === 0) {
+          challengeScore++;
+          challengeFeedback.className = "feedback-banner show success";
+          challengeFeedback.innerHTML = `<strong>Correct!</strong> ${p.name} signals from the <strong>${p.compartment}</strong> via <strong>${p.receptor}</strong> (${p.adaptor}) to drive <strong>${p.output}</strong>.`;
+        } else {
+          challengeFeedback.className = "feedback-banner show error";
+          challengeFeedback.innerHTML = `<strong>Not quite.</strong> Review: ${wrongs.join(" &bull; ")}.`;
+        }
+        challengeScoreBadge.textContent = `Score: ${challengeScore} / ${challengeAttempts}`;
+      });
+
+      /* ====================================================================
+         TAB 2 LOGIC: TWO-SIGNAL INFLAMMASOME LAB
+         ==================================================================== */
+      const toggleS1 = document.getElementById("toggleSignal1");
+      const toggleS2 = document.getElementById("toggleSignal2");
+      const s1Card = document.getElementById("s1Card");
+      const s2Card = document.getElementById("s2Card");
+      const inflLayer = document.getElementById("inflammasomeLayer");
+      const inflStatusTitle = document.getElementById("inflammasomeStatusTitle");
+      const inflStatePill = document.getElementById("inflammasomeStatePill");
+      const mProCytokines = document.getElementById("mProCytokines");
+      const mCaspase = document.getElementById("mCaspase");
+      const mPore = document.getElementById("mPore");
+      const mRelease = document.getElementById("mRelease");
+      const inflSummary = document.getElementById("inflammasomeSummary");
+
+      function renderInflammasome() {
+        const s1 = toggleS1.checked;
+        const s2 = toggleS2.checked;
+
+        s1Card.classList.toggle("on-s1", s1);
+        s2Card.classList.toggle("on-s2", s2);
+
+        let svg = "";
+
+        // TLR on membrane
+        svg += `<rect x="85" y="54" width="60" height="36" rx="8" fill="${s1 ? "#0d9488" : "#94a3b8"}" stroke="#334155" stroke-width="1.5"/>
+                <text x="115" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">TLR</text>`;
+
+        if (s1) {
+          // Priming arrow to nucleus + pro-IL-1b/18
+          svg += `<path d="M 115 90 Q 115 210 180 280" fill="none" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+                  <text x="148" y="185" font-size="11" font-weight="700" fill="#0f766e">NF-κB</text>
+                  <rect x="215" y="210" width="95" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+                  <text x="262" y="227" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">pro-IL-1β</text>
+                  <rect x="225" y="242" width="95" height="26" rx="13" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+                  <text x="272" y="259" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">pro-IL-18</text>`;
+        }
+
+        if (s2) {
+          // Stress + NLRP3 oligomer + Caspase-1 + Gasdermin D pore
+          svg += `<rect x="370" y="102" width="140" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                  <text x="440" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">↓ Intracellular K⁺ &amp; ↑ ROS</text>
+                  <circle cx="440" cy="186" r="36" fill="#fef3c7" stroke="#d97706" stroke-width="3" stroke-dasharray="6 3"/>
+                  <text x="440" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">NLRP3</text>
+                  <text x="440" y="197" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Caspase-1</text>
+                  <!-- Gasdermin D Pore -->
+                  <rect x="535" y="60" width="46" height="28" rx="6" fill="#e11d48" stroke="#9f1239" stroke-width="2"/>
+                  <rect x="549" y="60" width="18" height="28" fill="#ffffff"/>
+                  <text x="558" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#be123c">Gasdermin D Pore</text>
+                  <path d="M 476 175 L 542 110" stroke="#e11d48" stroke-width="2.5" marker-end="url(#arrowRose)" class="signal-flow"/>`;
+        } else {
+          svg += `<circle cx="440" cy="186" r="28" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+                  <text x="440" y="190" text-anchor="middle" font-size="10.5" font-weight="700" fill="#94a3b8">NLRP3 (Idle)</text>`;
+        }
+
+        if (s1 && s2) {
+          // Cleaved mature cytokines + DAMPs exiting pore
+          svg += `<path d="M 320 225 L 402 195" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowTeal)" class="signal-flow"/>
+                  <path d="M 558 110 L 558 24" stroke="#e11d48" stroke-width="3" marker-end="url(#arrowRose)" class="signal-flow"/>
+                  <rect x="465" y="10" width="215" height="32" rx="16" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+                  <text x="572" y="30" text-anchor="middle" font-size="11" font-weight="800" fill="#9f1239">Mature IL-1β, IL-18 &amp; DAMPs!</text>`;
+        }
+
+        inflLayer.innerHTML = svg;
+
+        // Update Readouts for all 4 combinations
+        if (!s1 && !s2) {
+          inflStatusTitle.textContent = "Resting Cell — No priming or inflammasome assembly.";
+          inflStatePill.className = "pill pill-slate";
+          inflStatePill.textContent = "Resting";
+          mProCytokines.textContent = "Absent";
+          mCaspase.textContent = "Inactive";
+          mPore.textContent = "None";
+          mRelease.textContent = "None";
+          inflSummary.innerHTML = "<strong>Outcome:</strong> Neither signal is active. The cell remains at rest without pro-cytokine synthesis or inflammasome assembly.";
+        } else if (s1 && !s2) {
+          inflStatusTitle.textContent = "Primed Only — Inactive pro-cytokines accumulate in cytoplasm.";
+          inflStatePill.className = "pill pill-teal";
+          inflStatePill.textContent = "Primed Only";
+          mProCytokines.textContent = "Accumulating (Inactive)";
+          mCaspase.textContent = "Inactive";
+          mPore.textContent = "None";
+          mRelease.textContent = "None";
+          inflSummary.innerHTML = "<strong>Outcome:</strong> Signal 1 (TLR → NF-κB) transcribes <strong>pro-IL-1β</strong> and <strong>pro-IL-18</strong>, but without Signal 2 there is no NLRP3 assembly, no active Caspase-1, and no Gasdermin D pore.";
+        } else if (!s1 && s2) {
+          inflStatusTitle.textContent = "Activated Without Priming — Pore forms, but no IL-1β / IL-18!";
+          inflStatePill.className = "pill pill-amber";
+          inflStatePill.textContent = "Unprimed Pyroptosis";
+          mProCytokines.textContent = "Absent (No Signal 1)";
+          mCaspase.textContent = "Active";
+          mPore.textContent = "Formed (Pyroptosis)";
+          mRelease.textContent = "No IL-1β / IL-18";
+          inflSummary.innerHTML = "<strong>Outcome:</strong> Cellular stress (↓K⁺, ↑ROS) assembles NLRP3 and activates Caspase-1, cleaving Gasdermin D to form pores. However, <strong>no mature IL-1β or IL-18</strong> are released because Signal 1 priming never occurred.";
+        } else {
+          inflStatusTitle.textContent = "Full Pyroptosis ('Fiery Death') — Mature cytokines & DAMPs released!";
+          inflStatePill.className = "pill pill-rose";
+          inflStatePill.textContent = "Pyroptosis Active";
+          mProCytokines.textContent = "Cleaved to Mature Form";
+          mCaspase.textContent = "Active";
+          mPore.textContent = "Open Membrane Pores";
+          mRelease.textContent = "IL-1β, IL-18 & DAMPs";
+          inflSummary.innerHTML = "<strong>Outcome:</strong> Both signals cooperate! Active <strong>Caspase-1</strong> cleaves pro-IL-1β, pro-IL-18, and <strong>Gasdermin D</strong>. Gasdermin D pores induce <strong>pyroptosis</strong>, releasing mature inflammatory cytokines, DAMPs, and exposing hidden intracellular pathogens.";
+        }
+      }
+
+      toggleS1.addEventListener("change", renderInflammasome);
+      toggleS2.addEventListener("change", renderInflammasome);
+
+      /* ====================================================================
+         TAB 3 LOGIC: KNOCKOUT & CLINICAL PERTURBATION SIMULATOR
+         ==================================================================== */
+      let activeGeno = "wt";
+      let activeKoStim = "lps";
+
+      const koLayer = document.getElementById("koLayer");
+      const koGenotypePill = document.getElementById("koGenotypePill");
+      const koPathwayReadout = document.getElementById("koPathwayReadout");
+      const koClinicalReadout = document.getElementById("koClinicalReadout");
+
+      const clinicalText = {
+        wt: "Normal innate immune sensing across MyD88, TRIF, IRAK4, and IKK pathways. Effective bacterial and antiviral defense.",
+        myd88: "<strong>Recurrent bacterial infections:</strong> Mutations in MyD88 impair TLR-mediated NF-κB and TLR9-IRF7 signaling, leaving patients highly susceptible to pyogenic bacteria while TLR3-TRIF antiviral signaling remains intact.",
+        irak4: "<strong>Recurrent bacterial infections:</strong> Like MyD88 deficiency, IRAK4 mutations block MyD88-dependent NF-κB activation and direct IRAK1/4 phosphorylation of IRF7, while sparing the TRIF-dependent pathway.",
+        ikk: "<strong>Immunodeficiency and developmental defects:</strong> Because IKK cannot phosphorylate IκB, IκB is not degraded and NF-κB remains trapped in the cytoplasm—disrupting both immune gene transcription and developmental pathways."
+      };
+
+      function drawNode(x, y, w, h, label, status) {
+        // status: "ok" | "broken" | "downstream-off"
+        let fill = "#ccfbf1", stroke = "#0d9488", text = "#0f766e", badge = "✓";
+        if (status === "broken") {
+          fill = "#ffe4e6"; stroke = "#e11d48"; text = "#9f1239"; badge = "✕";
+        } else if (status === "downstream-off") {
+          fill = "#f1f5f9"; stroke = "#94a3b8"; text = "#64748b"; badge = "—";
+        }
+        return `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${text}">${label}</text>
+          <circle cx="${x + w - 4}" cy="${y + 4}" r="9" fill="${stroke}"/>
+          <text x="${x + w - 4}" y="${y + 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${badge}</text>
+        `;
+      }
+
+      function renderKnockout() {
+        const genoLabels = {
+          wt: ["Wild-Type (Intact)", "pill-teal"],
+          myd88: ["MyD88 Mutation", "pill-rose"],
+          irak4: ["IRAK4 Mutation", "pill-rose"],
+          ikk: ["IKK Mutation", "pill-rose"]
+        };
+        koGenotypePill.textContent = genoLabels[activeGeno][0];
+        koGenotypePill.className = "pill " + genoLabels[activeGeno][1];
+        koClinicalReadout.innerHTML = clinicalText[activeGeno];
+
+        let svg = "";
+        if (activeKoStim === "lps") {
+          const myd88St = activeGeno === "myd88" ? "broken" : "ok";
+          const irak4St = activeGeno === "myd88" ? "downstream-off" : (activeGeno === "irak4" ? "broken" : "ok");
+          const ikkSt = (activeGeno === "myd88" || activeGeno === "irak4") ? "downstream-off" : (activeGeno === "ikk" ? "broken" : "ok");
+          const nfkbSt = activeGeno === "wt" ? "ok" : "downstream-off";
+
+          svg += drawNode(24, 95, 115, 42, "LPS → TLR4", "ok");
+          // Top branch: MyD88 -> IRAK4 -> IKK -> NF-kB
+          svg += `<path d="M 139 105 L 185 65" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(188, 42, 100, 40, "MyD88", myd88St);
+          svg += `<path d="M 288 62 L 325 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(328, 42, 105, 40, "IRAK1 / 4", irak4St);
+          svg += `<path d="M 433 62 L 470 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(473, 42, 95, 40, "IKK → IκB", ikkSt);
+          svg += `<path d="M 568 62 L 605 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(608, 42, 128, 40, "NF-κB → TNFα", nfkbSt);
+
+          // Bottom branch: TRIF -> IRF3 (intact in all 3 knockouts)
+          svg += `<path d="M 139 125 L 185 170" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(188, 152, 115, 40, "TRIF Branch", "ok");
+          svg += `<path d="M 303 172 L 370 172" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(373, 152, 175, 40, "IRF3 → Type I IFNs", "ok");
+
+          if (activeGeno === "wt") {
+            koPathwayReadout.innerHTML = "<strong>Intact:</strong> TLR4 activates both the MyD88 → IRAK1/4 → IKK → NF-κB branch (TNFα) and the TRIF branch.";
+          } else {
+            koPathwayReadout.innerHTML = `<strong>Partial Block:</strong> The MyD88-dependent NF-κB branch is blocked at <strong>${activeGeno.toUpperCase()}</strong> (preventing TNFα induction), while TLR4's <strong>TRIF branch remains intact</strong>.`;
+          }
+        } else if (activeKoStim === "dsrna") {
+          svg += drawNode(45, 98, 130, 44, "dsRNA → TLR3", "ok");
+          svg += `<path d="M 175 120 L 245 120" stroke="#0d9488" stroke-width="2.5"/>`;
+          svg += drawNode(248, 98, 135, 44, "TRIF (Only)", "ok");
+          svg += `<path d="M 383 120 L 455 120" stroke="#0d9488" stroke-width="2.5"/>`;
+          svg += drawNode(458, 98, 225, 44, "P-IRF3 → Type I IFNs (IFNα/β)", "ok");
+
+          koPathwayReadout.innerHTML = "<strong>Completely Intact!</strong> TLR3 signals exclusively through <strong>TRIF → IRF3</strong> and does not require MyD88, IRAK4, or IKK for Type I Interferon production.";
+        } else if (activeKoStim === "cpg") {
+          const myd88St = activeGeno === "myd88" ? "broken" : "ok";
+          const irak4St = activeGeno === "myd88" ? "downstream-off" : (activeGeno === "irak4" ? "broken" : "ok");
+          const irf7St = (activeGeno === "myd88" || activeGeno === "irak4") ? "downstream-off" : "ok";
+
+          svg += drawNode(35, 98, 135, 44, "CpG DNA → TLR9", "ok");
+          svg += `<path d="M 170 120 L 215 120" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(218, 98, 110, 44, "MyD88", myd88St);
+          svg += `<path d="M 328 120 L 370 120" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(373, 98, 125, 44, "IRAK1 / 4", irak4St);
+          svg += `<path d="M 498 120 L 538 120" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(541, 98, 190, 44, "Direct P-IRF7 → IFNα/β", irf7St);
+
+          if (activeGeno === "wt" || activeGeno === "ikk") {
+            koPathwayReadout.innerHTML = activeGeno === "ikk"
+              ? "<strong>IRF7 Branch Intact:</strong> TLR9 recruits MyD88 and IRAK1/4 to <strong>directly phosphorylate IRF7</strong>, bypassing IKK/IκB degradation."
+              : "<strong>Intact:</strong> TLR9 signals via MyD88 and IRAK1/4 to directly phosphorylate IRF7, inducing Type I Interferons.";
+          } else {
+            koPathwayReadout.innerHTML = `<strong>Blocked at ${activeGeno.toUpperCase()}:</strong> Loss of ${activeGeno.toUpperCase()} abolishes TLR9 signaling to IRF7 and Type I Interferons.`;
+          }
+        }
+        koLayer.innerHTML = svg;
+      }
+
+      document.querySelectorAll("#genotypeBtns .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#genotypeBtns .choice-btn").forEach((b) => {
+            b.classList.remove("active", "active-danger");
+          });
+          activeGeno = btn.getAttribute("data-geno");
+          btn.classList.add(activeGeno === "wt" ? "active" : "active-danger");
+          renderKnockout();
+        });
+      });
+
+      document.querySelectorAll("#koStimulusBtns .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#koStimulusBtns .choice-btn").forEach((b) => b.classList.remove("active"));
+          activeKoStim = btn.getAttribute("data-stim");
+          btn.classList.add("active");
+          renderKnockout();
+        });
+      });
+
+      /* ====================================================================
+         TAB 4A LOGIC: PAMP VS DAMP SORTER
+         ==================================================================== */
+      const sorterDeck = [
+        { term: "Extracellular ATP", hint: "Normally inside the cell; released when cells are damaged.", type: "DAMP", explain: "ATP is an endogenous intracellular molecule; outside the cell it acts as a DAMP signaling cellular damage." },
+        { term: "Lipopolysaccharide (LPS)", hint: "Outer membrane component of Gram-negative bacteria.", type: "PAMP", explain: "LPS is a classic microbial PAMP recognized by TLR4/MD-2 during bacterial infection." },
+        { term: "Extracellular Histone Proteins", hint: "Normally bound to nuclear DNA; found outside cells after lysis.", type: "DAMP", explain: "Histones are endogenous nuclear proteins that act as DAMPs when released from damaged cells." },
+        { term: "Viral Double-Stranded RNA (dsRNA)", hint: "Generated during viral replication inside host cells.", type: "PAMP", explain: "Viral dsRNA is a PAMP recognized by endosomal TLR3 or cytosolic RIG-I." },
+        { term: "Fungal β-glucans", hint: "Structural polysaccharides in fungal cell walls.", type: "PAMP", explain: "β-glucans are fungal PAMPs recognized by the C-type lectin receptor Dectin-1." },
+        { term: "Radiation / Sterile Injury Endogenous Molecules", hint: "Released by tissue trauma without any microbes present.", type: "DAMP", explain: "Sterile injuries, radiation, and drugs release endogenous DAMPs that trigger inflammation in the absence of infection." },
+        { term: "Bacterial Peptidoglycan", hint: "Cell wall component of intracellular or extracellular bacteria.", type: "PAMP", explain: "Bacterial peptidoglycans are PAMPs detected in the cytosol by NOD1 and NOD2." },
+        { term: "Drug-Induced Cellular Debris", hint: "Endogenous proteins/lipids released by toxic cell death.", type: "DAMP", explain: "Endogenous molecules released by drug-induced injury act as DAMPs; multiple PRRs can recognize both PAMPs and DAMPs." }
+      ];
+
+      let cardIdx = 0;
+      let sorterCorrect = 0;
+      let sorterAnswered = 0;
+      let cardLocked = false;
+
+      const cardCounterEl = document.getElementById("cardCounter");
+      const cardTermEl = document.getElementById("cardTerm");
+      const cardHintEl = document.getElementById("cardHint");
+      const sorterScorePill = document.getElementById("sorterScorePill");
+      const sorterFeedback = document.getElementById("sorterFeedback");
+      const btnNextCard = document.getElementById("btnNextCard");
+
+      function renderSorterCard() {
+        const item = sorterDeck[cardIdx];
+        cardCounterEl.textContent = `Card ${cardIdx + 1} of ${sorterDeck.length}`;
+        cardTermEl.textContent = item.term;
+        cardHintEl.textContent = item.hint;
+        sorterScorePill.textContent = `Score: ${sorterCorrect} / ${sorterAnswered}`;
+        sorterFeedback.className = "feedback-banner";
+        btnNextCard.style.display = "none";
+        cardLocked = false;
+      }
+
+      function handleSort(choice) {
+        if (cardLocked) return;
+        cardLocked = true;
+        const item = sorterDeck[cardIdx];
+        sorterAnswered++;
+        const isRight = choice === item.type;
+        if (isRight) sorterCorrect++;
+
+        sorterScorePill.textContent = `Score: ${sorterCorrect} / ${sorterAnswered}`;
+        sorterFeedback.className = "feedback-banner show " + (isRight ? "success" : "error");
+        sorterFeedback.innerHTML = `<strong>${isRight ? "Correct!" : "Actually, it's a " + item.type + "."}</strong> ${item.explain}`;
+
+        if (cardIdx < sorterDeck.length - 1) {
+          btnNextCard.style.display = "inline-flex";
+        } else {
+          sorterFeedback.innerHTML += `<br><em>Deck complete! Final score: ${sorterCorrect} / ${sorterDeck.length}.</em>`;
+        }
+      }
+
+      document.getElementById("btnSortPamp").addEventListener("click", () => handleSort("PAMP"));
+      document.getElementById("btnSortDamp").addEventListener("click", () => handleSort("DAMP"));
+      btnNextCard.addEventListener("click", () => {
+        if (cardIdx < sorterDeck.length - 1) {
+          cardIdx++;
+          renderSorterCard();
+        }
+      });
+      document.getElementById("btnRestartSorter").addEventListener("click", () => {
+        cardIdx = 0;
+        sorterCorrect = 0;
+        sorterAnswered = 0;
+        renderSorterCard();
+      });
+
+      /* ====================================================================
+         TAB 4B LOGIC: INFLAMMATION CASCADE & 5 CARDINAL SIGNS
+         ==================================================================== */
+      const inflSteps = [
+        {
+          title: "Step 1: Vasodilation",
+          desc: "Activated tissue macrophages release <strong>cytokines</strong> (often called interleukins, ILs) and lipid mediators that increase the diameter of local blood vessels, increasing blood flow &rarr; <strong>Heat (calor)</strong> and <strong>Redness (rubor)</strong>.",
+          signs: ["heat", "redness"]
+        },
+        {
+          title: "Step 2: Endothelial Adhesion Molecules",
+          desc: "Cytokines activate local endothelial cells lining the blood vessel to express <strong>cell-adhesion molecules</strong> on their surface, preparing to capture circulating immune cells.",
+          signs: ["heat", "redness"]
+        },
+        {
+          title: "Step 3: Leukocyte Extravasation",
+          desc: "<strong>Chemokines</strong> (chemoattractant proteins) guide circulating leukocytes to bind endothelial adhesion molecules and migrate out of the bloodstream into the infected tissue.",
+          signs: ["heat", "redness"]
+        },
+        {
+          title: "Step 4: Vascular Permeability, Edema & Pain",
+          desc: "Vascular permeability increases, letting fluids leak out of the bloodstream into tissue &rarr; <strong>Swelling (tumor / edema)</strong> and <strong>Pain (dolor)</strong>, which together can cause <strong>Loss of function</strong>.",
+          signs: ["heat", "redness", "swelling", "pain", "loss"]
+        }
+      ];
+
+      let inflStepIdx = 0;
+      const inflStepPill = document.getElementById("inflStepPill");
+      const inflStepDesc = document.getElementById("inflStepDesc");
+      const inflSvgLayer = document.getElementById("inflLayer");
+
+      function renderInflammationStep() {
+        const st = inflSteps[inflStepIdx];
+        inflStepPill.textContent = `Step ${inflStepIdx + 1} of 4`;
+        inflStepDesc.innerHTML = `<strong>${st.title}:</strong> ${st.desc}`;
+
+        document.querySelectorAll("#inflStepDots .step-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === inflStepIdx);
+        });
+
+        document.querySelectorAll("#cardinalSignsGrid .sign-chip").forEach((chip) => {
+          chip.classList.toggle("active", st.signs.includes(chip.getAttribute("data-sign")));
+        });
+
+        // Draw dynamic blood vessel + tissue SVG
+        const vesselTop = inflStepIdx === 0 ? 115 : 108; // dilated
+        const vesselHeight = inflStepIdx === 0 ? 78 : 88;
+        const gap = inflStepIdx === 3 ? 10 : 0; // permeability gaps
+
+        let svg = `
+          <!-- Tissue Space -->
+          <rect x="0" y="0" width="560" height="${vesselTop}" fill="${inflStepIdx === 3 ? "#fff1f2" : "#f8fafc"}"/>
+          <text x="14" y="20" font-size="10.5" font-weight="700" fill="#64748b">INFECTED TISSUE</text>
+          <!-- Macrophage -->
+          <circle cx="85" cy="56" r="24" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+          <text x="85" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Macrophage</text>
+          <!-- Cytokines & Chemokines -->
+          <circle cx="135" cy="48" r="5" fill="#d97706"/>
+          <circle cx="152" cy="64" r="5" fill="#0d9488"/>
+          <text x="165" y="54" font-size="10" font-weight="700" fill="#475569">Cytokines &amp; Chemokines</text>
+
+          <!-- Blood Vessel Lumen -->
+          <rect x="0" y="${vesselTop}" width="560" height="${vesselHeight}" fill="#ffe4e6"/>
+          <text x="14" y="${vesselTop + vesselHeight - 10}" font-size="10.5" font-weight="700" fill="#9f1239">BLOOD VESSEL (VASODILATED)</text>
+        `;
+
+        // Endothelial cells along top wall (with optional permeability gaps)
+        for (let i = 0; i < 6; i++) {
+          const x = i * 94 + (gap ? i * 2 : 0);
+          const w = 90 - gap;
+          svg += `<rect x="${x}" y="${vesselTop - 8}" width="${w}" height="14" rx="5" fill="#fda4af" stroke="#e11d48" stroke-width="1.5"/>`;
+          // Step 2+: Adhesion molecules
+          if (inflStepIdx >= 1) {
+            svg += `<rect x="${x + 28}" y="${vesselTop + 6}" width="6" height="8" fill="#4f46e5"/>
+                    <rect x="${x + 52}" y="${vesselTop + 6}" width="6" height="8" fill="#4f46e5"/>`;
+          }
+        }
+
+        // Bottom vessel wall
+        svg += `<rect x="0" y="${vesselTop + vesselHeight}" width="560" height="12" fill="#fda4af" stroke="#e11d48" stroke-width="1.5"/>`;
+
+        // Circulating / Extravasating Leukocytes
+        if (inflStepIdx < 2) {
+          svg += `<circle cx="290" cy="${vesselTop + 44}" r="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                  <text x="290" y="${vesselTop + 48}" text-anchor="middle" font-size="9" font-weight="700" fill="#3730a3">WBC</text>
+                  <circle cx="420" cy="${vesselTop + 44}" r="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                  <text x="420" y="${vesselTop + 48}" text-anchor="middle" font-size="9" font-weight="700" fill="#3730a3">WBC</text>`;
+        } else {
+          // Bound & migrating into tissue
+          svg += `<circle cx="315" cy="${vesselTop + 22}" r="13" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                  <text x="315" y="${vesselTop + 26}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#3730a3">WBC</text>
+                  <path d="M 380 ${vesselTop + 34} L 380 56" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+                  <circle cx="380" cy="46" r="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                  <text x="380" y="50" text-anchor="middle" font-size="9" font-weight="700" fill="#3730a3">WBC</text>`;
+        }
+
+        // Step 4: Fluid leak (Edema)
+        if (inflStepIdx === 3) {
+          svg += `<path d="M 275 ${vesselTop + 14} L 275 56" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"/>
+                  <path d="M 468 ${vesselTop + 14} L 468 56" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 3"/>
+                  <rect x="415" y="16" width="132" height="24" rx="12" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+                  <text x="481" y="32" text-anchor="middle" font-size="10" font-weight="800" fill="#9f1239">Fluid Leak → Edema</text>`;
+        }
+
+        inflSvgLayer.innerHTML = svg;
+      }
+
+      document.getElementById("btnInflPrev").addEventListener("click", () => {
+        if (inflStepIdx > 0) {
+          inflStepIdx--;
+          renderInflammationStep();
+        }
+      });
+
+      document.getElementById("btnInflNext").addEventListener("click", () => {
+        if (inflStepIdx < inflSteps.length - 1) {
+          inflStepIdx++;
+          renderInflammationStep();
+        }
+      });
+
+      document.querySelectorAll("#inflStepDots .step-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          inflStepIdx = Number(dot.getAttribute("data-step"));
+          renderInflammationStep();
+        });
+      });
+
+      /* ====================================================================
+         INITIALIZE ALL TABS ON LOAD
+         ==================================================================== */
+      renderTab1();
+      renderInflammasome();
+      renderKnockout();
+      renderSorterCard();
+      renderInflammationStep();
+    })();
+  </script>
+</body>
+</html>
