@@ -1021,7 +1021,6 @@
                   <option value="">-- Select Receptor --</option>
                   <option value="TLR4 / MD-2">TLR4 / MD-2 (with LBP &amp; CD14)</option>
                   <option value="TLR3">TLR3</option>
-                  <option value="TLR9">TLR9</option>
                   <option value="Dectin-1 & Dectin-2 (CLRs)">Dectin-1 &amp; Dectin-2 (CLRs)</option>
                   <option value="RIG-I (RLR)">RIG-I (RLR)</option>
                   <option value="cGAS → STING">cGAS &rarr; STING</option>
@@ -1034,7 +1033,6 @@
                   <option value="">-- Select Adaptor / Domain --</option>
                   <option value="MyD88 & TRIF (TIR domain)">MyD88 &amp; TRIF (TIR domain)</option>
                   <option value="TRIF only (TIR domain)">TRIF only (TIR domain)</option>
-                  <option value="MyD88 & IRAK1/4 (direct IRF7)">MyD88 &amp; IRAK1/4 (direct IRF7)</option>
                   <option value="ITAM / hemi-ITAM">ITAM / hemi-ITAM</option>
                   <option value="CARDs">CARDs (Caspase Recruitment Domains)</option>
                   <option value="cGAMP → STING → TBK1">cGAMP &rarr; STING &rarr; TBK1</option>
@@ -1047,7 +1045,6 @@
                   <option value="">-- Select Output --</option>
                   <option value="NF-κB → Inflammatory cytokines (TNFα)">NF-&kappa;B &rarr; Inflammatory cytokines (TNF&alpha;)</option>
                   <option value="IRF3 → Type I Interferons (IFNα/β)">IRF3 &rarr; Type I Interferons (IFN&alpha;/&beta;)</option>
-                  <option value="IRF7 → Type I Interferons (IFNα/β)">IRF7 &rarr; Type I Interferons (IFN&alpha;/&beta;)</option>
                   <option value="Proinflammatory cytokines & ROS (Phagocytosis)">Proinflammatory cytokines &amp; ROS (Phagocytosis)</option>
                   <option value="Antiviral response">Antiviral response</option>
                   <option value="NF-κB activation">NF-&kappa;B activation</option>
@@ -1412,29 +1409,6 @@
           ]
         },
         {
-          id: "cpg",
-          name: "Unmethylated CpG DNA",
-          shortMeta: "Endosome • TLR9",
-          compartment: "Endosome",
-          receptor: "TLR9",
-          adaptor: "MyD88 & IRAK1/4 (direct IRF7)",
-          output: "IRF7 → Type I Interferons (IFNα/β)",
-          zoneId: "zone-endosome",
-          steps: [
-            "Unmethylated CpG DNA (Bacteria / DNA Viruses)",
-            "TLR9 (Endosome)",
-            "MyD88 + IRAK1/4",
-            "Direct Phosphorylation of IRF7",
-            "IRF7 → Nucleus",
-            "Type I Interferons (IFNα & IFNβ)"
-          ],
-          notes: [
-            "<strong>Ligand:</strong> Recognizes DNA with unmethylated CpG motifs from bacteria and DNA viruses inside endosomes.",
-            "<strong>Unique Shortcut:</strong> TLR9 recruits MyD88 and IRAK1/4; instead of going through IKK/IκB degradation, <strong>IRAK1/4 directly phosphorylates IRF7</strong>.",
-            "<strong>Antiviral Output:</strong> Phosphorylated IRF7 translocates into the nucleus to drive Type I Interferon (IFNα / IFNβ) transcription."
-          ]
-        },
-        {
           id: "fungi",
           name: "Fungal β-glucans & α-mannans",
           shortMeta: "Plasma Membrane • CLRs (Dectin-1 / 2)",
@@ -1631,22 +1605,6 @@
             <path d="M 387 294 L 387 315" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
             <rect x="285" y="318" width="205" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
             <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I IFNs (IFNα &amp; IFNβ)</text>
-          `;
-        } else if (p.id === "cpg") {
-          svg = `
-            <circle cx="145" cy="212" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-            <text x="145" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">CpG DNA</text>
-            <rect x="208" y="198" width="76" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
-            <text x="246" y="217" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">TLR9</text>
-            <path d="M 284 213 L 330 213" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
-            <rect x="335" y="198" width="128" height="30" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
-            <text x="399" y="217" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">MyD88 + IRAK1/4</text>
-            <path d="M 399 228 L 399 262" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
-            <rect x="315" y="266" width="168" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
-            <text x="399" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">Direct P-IRF7 (no IKK/IκB)</text>
-            <path d="M 399 294 L 399 315" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
-            <rect x="295" y="318" width="208" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-            <text x="399" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I IFNs (IFNα &amp; IFNβ)</text>
           `;
         } else if (p.id === "fungi") {
           svg = `
@@ -2089,9 +2047,9 @@
        svg += drawNode(528, 150, 205, 40, "P-IRF3 → Type I IFNs", irf3St);
 
        if (activeGeno === "tlr4") {
-         koPathwayReadout.innerHTML = "<strong>Blocked at TLR4:</strong> Loss of TLR4 prevents recognition of <em>E. coli</em> LPS, shutting down <strong>both</strong> the plasma-membrane MyD88 &rarr; NF-&kappa;B arm and the endosomal TRIF &rarr; IRF3 arm (leaving only minor backup sensing via accessory bacterial PAMPs like flagellin/TLR5 or CpG/TLR9).";
+         koPathwayReadout.innerHTML = "<strong>Blocked at TLR4:</strong> Loss of TLR4 prevents recognition of <em>E. coli</em> LPS, shutting down <strong>both</strong> the plasma-membrane MyD88 &rarr; NF-&kappa;B arm and the endosomal TRIF &rarr; IRF3 arm (leaving only minor backup sensing via accessory bacterial PAMPs like flagellin/TLR5).";
        } else if (activeGeno === "myd88") {
-         koPathwayReadout.innerHTML = "<strong>Partial Block at MyD88:</strong> TLR4 &rarr; MyD88 &rarr; IRAK1/4 &rarr; NF-&kappa;B (and backup TLR2/5/9) is blocked, abolishing rapid proinflammatory cytokine bursts, while the <strong>endosomal TLR4 &rarr; TRIF &rarr; IRF3</strong> Type I IFN branch remains intact.";
+         koPathwayReadout.innerHTML = "<strong>Completely Intact!</strong> HSV-1 genomic DNA is sensed in the cytosol via <strong>cGAS &rarr; 2'3'-cGAMP &rarr; STING (ER) &rarr; TBK1 &rarr; P-IRF3</strong> to drive Type I Interferons, which operates independently of MyD88.";
        } else {
          koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> <em>E. coli</em> LPS engages CD14 and TLR4/MD-2 to activate both MyD88 &rarr; NF-&kappa;B and endosomal TRIF &rarr; IRF3; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> does not impair Gram-negative LPS recognition.`;
        }
