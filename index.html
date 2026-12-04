@@ -1208,6 +1208,8 @@
               <button class="choice-btn active" data-stim="lps" type="button">LPS (TLR4)</button>
               <button class="choice-btn" data-stim="dsrna" type="button">dsRNA (TLR3)</button>
               <button class="choice-btn" data-stim="cpg" type="button">CpG DNA (TLR9)</button>
+              <button class="choice-btn" data-stim="bglucan" type="button">&beta;-glucans (Dectin-1)</button>
+              <button class="choice-btn" data-stim="amannan" type="button">&alpha;-mannans (Dectin-2)</button>
             </div>
           </div>
         </div>
@@ -2109,6 +2111,54 @@
               : "<strong>Intact:</strong> TLR9 signals via MyD88 and IRAK1/4 to directly phosphorylate IRF7, inducing Type I Interferons.";
           } else {
             koPathwayReadout.innerHTML = `<strong>Blocked at ${activeGeno.toUpperCase()}:</strong> Loss of ${activeGeno.toUpperCase()} abolishes TLR9 signaling to IRF7 and Type I Interferons.`;
+          }
+        } else if (activeKoStim === "bglucan") {
+          const ikkSt = activeGeno === "ikk" ? "broken" : "ok";
+          const nfkbSt = activeGeno === "ikk" ? "downstream-off" : "ok";
+
+          svg += drawNode(20, 95, 140, 42, "β-glucans → Dectin-1", "ok");
+          svg += `<path d="M 160 105 L 195 62" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(198, 42, 125, 40, "hemi-ITAM → Syk", "ok");
+          svg += `<path d="M 323 62 L 348 62" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(351, 42, 145, 40, "CARD9 / Bcl-10 / MALT1", "ok");
+          svg += `<path d="M 496 62 L 521 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(524, 42, 105, 40, "IKK complex", ikkSt);
+          svg += `<path d="M 629 62 L 652 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(655, 42, 88, 40, "NF-κB", nfkbSt);
+
+          svg += `<path d="M 260 82 L 308 168" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(310, 152, 240, 40, "ROS + MAPK (AP-1) / Ca²⁺ (NFAT)", "ok");
+
+          if (activeGeno === "ikk") {
+            koPathwayReadout.innerHTML = "<strong>Partial Block at IKK:</strong> Dectin-1 (hemi-ITAM &rarr; Syk &rarr; CARD9/Bcl-10/MALT1) does not require MyD88 or IRAK4, but the <strong>IKK mutation blocks NF-&kappa;B activation</strong>. Upstream Syk-driven ROS, MAPK (AP-1), and Ca<sup>2+</sup>/Calcineurin (NFAT) branches remain intact.";
+          } else if (activeGeno === "myd88" || activeGeno === "irak4") {
+            koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> Differently from TLRs, Dectin-1 recognizes fungal &beta;-glucans and signals through a <strong>hemi-ITAM &rarr; Syk &rarr; CARD9/Bcl-10/MALT1</strong> cascade, bypassing <strong>${activeGeno.toUpperCase()}</strong> to activate NF-&kappa;B, ROS, proinflammatory cytokines, and phagocytosis.`;
+          } else {
+            koPathwayReadout.innerHTML = "<strong>Intact:</strong> Fungal &beta;-glucans bind Dectin-1 (hemi-ITAM), triggering phagocytosis and signaling via Syk &rarr; CARD9/Bcl-10/MALT1 &rarr; IKK to activate NF-&kappa;B, proinflammatory cytokines, and ROS.";
+          }
+        } else if (activeKoStim === "amannan") {
+          const ikkSt = activeGeno === "ikk" ? "broken" : "ok";
+          const nfkbSt = activeGeno === "ikk" ? "downstream-off" : "ok";
+
+          svg += drawNode(20, 95, 140, 42, "α-mannans → Dectin-2", "ok");
+          svg += `<path d="M 160 105 L 195 62" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(198, 42, 125, 40, "FcRγ (ITAM) → Syk", "ok");
+          svg += `<path d="M 323 62 L 348 62" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(351, 42, 145, 40, "CARD9 / Bcl-10 / MALT1", "ok");
+          svg += `<path d="M 496 62 L 521 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(524, 42, 105, 40, "IKK complex", ikkSt);
+          svg += `<path d="M 629 62 L 652 62" stroke="#64748b" stroke-width="2"/>`;
+          svg += drawNode(655, 42, 88, 40, "NF-κB", nfkbSt);
+
+          svg += `<path d="M 260 82 L 308 168" stroke="#0d9488" stroke-width="2"/>`;
+          svg += drawNode(310, 152, 240, 40, "ROS + MAPK (AP-1) / Ca²⁺ (NFAT)", "ok");
+
+          if (activeGeno === "ikk") {
+            koPathwayReadout.innerHTML = "<strong>Partial Block at IKK:</strong> Dectin-2 pairs with its ITAM-containing co-receptor (FcR&gamma;) to activate Syk &rarr; CARD9/Bcl-10/MALT1, but the <strong>IKK mutation blocks downstream NF-&kappa;B activation</strong> while leaving ROS, AP-1, and NFAT branches intact.";
+          } else if (activeGeno === "myd88" || activeGeno === "irak4") {
+            koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> Dectin-2 lacks an ITAM domain and uses the co-receptor <strong>FcR&gamma;</strong> to signal via Syk &rarr; CARD9/Bcl-10/MALT1, bypassing <strong>${activeGeno.toUpperCase()}</strong> to induce proinflammatory cytokines and ROS.`;
+          } else {
+            koPathwayReadout.innerHTML = "<strong>Intact:</strong> Fungal &alpha;-mannans bind Dectin-2, which couples with the ITAM-bearing co-receptor FcR&gamma; to activate Syk &rarr; CARD9/Bcl-10/MALT1 &rarr; IKK, driving NF-&kappa;B, proinflammatory cytokines, and ROS.";
           }
         }
         koLayer.innerHTML = svg;
