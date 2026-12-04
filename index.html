@@ -866,7 +866,6 @@
         <p class="app-subtitle">Interactive Sentinel Cell Recognition, Inflammasome Activation, Genetic Perturbations &amp; Inflammation</p>
       </div>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <span class="pill" style="background:rgba(255,255,255,0.12); color:#e2e8f0;">Lectures 1.5 &amp; 1.6</span>
         <span class="pill" style="background:rgba(13,148,136,0.25); color:#5eead4;">Self-Contained OER</span>
       </div>
     </div>
@@ -972,8 +971,8 @@
 
               <!-- ER Compartment (for STING) -->
               <g id="zone-er" class="zone-highlight">
-                <path d="M 415 210 Q 455 185 495 210 T 575 210 Q 595 225 575 245 T 495 245 T 415 245 Q 395 228 415 210 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
-                <text x="495" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">ENDOPLASMIC RETICULUM (ER)</text>
+                <path d="M 565 210 Q 605 185 645 210 T 725 210 Q 745 225 725 245 T 645 245 T 565 245 Q 545 228 565 210 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+                <text x="645" y="233" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">ENDOPLASMIC RETICULUM (ER)</text>
               </g>
 
               <!-- Nucleus Compartment -->
@@ -995,7 +994,7 @@
             <!-- Step-by-Step Cascade Pills -->
             <div id="cascadeSteps" class="cascade-steps"></div>
 
-            <!-- Concise Lecture Notes -->
+            <!-- Concise Study Notes -->
             <div id="pathwayNotes" class="notes-box"></div>
           </div>
 
@@ -1119,7 +1118,7 @@
           </div>
 
           <div class="notes-box" style="margin-top:0.5rem;">
-            <strong>Key Lecture Takeaway:</strong>
+            <strong>Key Takeaway:</strong>
             <ul>
               <li>Caspase-1 is a protease that cleaves <strong>pro-IL-1&beta;</strong>, <strong>pro-IL-18</strong>, and <strong>Gasdermin D</strong>.</li>
               <li>Cleaved Gasdermin D forms membrane pores &rarr; <strong>Pyroptosis ("fiery death")</strong>, releasing mature cytokines, DAMPs, and exposing hidden intracellular pathogens.</li>
@@ -1227,7 +1226,7 @@
             <p id="koPathwayReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
           </div>
           <div>
-            <span class="pill pill-rose" style="margin-bottom:0.4rem;">Clinical Phenotype (Lecture 1.5)</span>
+            <span class="pill pill-rose" style="margin-bottom:0.4rem;">Clinical Phenotype</span>
             <p id="koClinicalReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
           </div>
         </div>
@@ -1330,7 +1329,7 @@
   </main>
 
   <footer class="app-footer">
-    PRR Signaling Workbench &bull; Designed for Undergraduate Immunology (BIOS 355) &bull; Lectures 1.5 &amp; 1.6
+    PRR Signaling Workbench &bull; Designed for Undergraduate Immunology (BIOS 355) 
   </footer>
 
   <!-- ======================================================================
@@ -1697,39 +1696,39 @@
             `;
           }
         } else if (p.id === "cgas") {
-          if (directCdnOn) {
-            svg = `
-              <rect x="260" y="122" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-              <text x="357" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Bacterial Cyclic Dinucleotides</text>
-              <path d="M 390 152 L 470 190" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
-              <rect x="445" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
-              <text x="495" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
-              <path d="M 495 222 L 445 268" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
-              <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
-              <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
-              <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
-              <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-              <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
-            `;
-          } else {
-            svg = `
-              <rect x="255" y="114" width="115" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-              <text x="312" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Cytosolic DNA</text>
-              <path d="M 312 142 L 312 162" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowTeal)" class="signal-flow"/>
-              <rect x="268" y="166" width="88" height="28" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
-              <text x="312" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">cGAS</text>
-              <path d="M 356 180 L 442 204" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
-              <text x="396" y="182" font-size="10.5" font-weight="700" fill="#0f766e">cGAMP</text>
-              <rect x="445" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
-              <text x="495" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
-              <path d="M 495 222 L 445 268" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
-              <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
-              <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
-              <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
-              <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-              <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
-            `;
-          }
+       if (directCdnOn) {
+         svg = `
+           <rect x="260" y="122" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+           <text x="357" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Bacterial Cyclic Dinucleotides</text>
+           <path d="M 390 152 L 591 204" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+           <rect x="595" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+           <text x="645" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
+           <path d="M 625 222 L 488 278" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+           <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+           <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
+           <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+           <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+           <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
+         `;
+       } else {
+         svg = `
+           <rect x="255" y="114" width="115" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+           <text x="312" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Cytosolic DNA</text>
+           <path d="M 312 142 L 312 162" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowTeal)" class="signal-flow"/>
+           <rect x="268" y="166" width="88" height="28" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+           <text x="312" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">cGAS</text>
+           <path d="M 356 180 L 591 206" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+           <text x="474" y="184" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">cGAMP</text>
+           <rect x="595" y="192" width="100" height="30" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+           <text x="645" y="211" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">STING (ER)</text>
+           <path d="M 625 222 L 488 278" stroke="#0d9488" stroke-width="2.5" marker-end="url(#arrowTeal)" class="signal-flow"/>
+           <rect x="340" y="268" width="145" height="28" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+           <text x="412" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">TBK1 → P-IRF3</text>
+           <path d="M 405 296 L 395 316" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)" class="signal-flow"/>
+           <rect x="290" y="318" width="195" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+           <text x="387" y="337" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Type I Interferons</text>
+         `;
+       }
         } else if (p.id === "nod") {
           svg = `
             <rect x="285" y="122" width="190" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
