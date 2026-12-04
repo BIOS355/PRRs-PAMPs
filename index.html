@@ -1195,21 +1195,23 @@
           <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
             <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">1. Select Genetic Background</div>
             <div id="genotypeBtns" class="choice-grid">
-              <button class="choice-btn active" data-geno="wt" type="button">Wild-Type</button>
-              <button class="choice-btn" data-geno="myd88" type="button">MyD88 Mutation</button>
-              <button class="choice-btn" data-geno="irak4" type="button">IRAK4 Mutation</button>
-              <button class="choice-btn" data-geno="ikk" type="button">IKK Mutation</button>
+              <button class="choice-btn active" data-geno="wt" type="button">Wild type</button>
+              <button class="choice-btn" data-geno="myd88" type="button">MyD88 mutation</button>
+              <button class="choice-btn" data-geno="tlr4" type="button">TLR4 mutation</button>
+              <button class="choice-btn" data-geno="dectin1" type="button">Dectin-1 mutation</button>
+              <button class="choice-btn" data-geno="tlr3" type="button">TLR3 mutation</button>
+              <button class="choice-btn" data-geno="dectin2" type="button">Dectin-2 mutation</button>
+              <button class="choice-btn" data-geno="cgas" type="button">cGAS mutation</button>
             </div>
           </div>
 
           <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
             <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">2. Test Microbial Stimulus</div>
             <div id="koStimulusBtns" class="choice-grid">
-              <button class="choice-btn active" data-stim="lps" type="button">LPS (TLR4)</button>
-              <button class="choice-btn" data-stim="dsrna" type="button">dsRNA (TLR3)</button>
-              <button class="choice-btn" data-stim="cpg" type="button">CpG DNA (TLR9)</button>
-              <button class="choice-btn" data-stim="bglucan" type="button">&beta;-glucans (Dectin-1)</button>
-              <button class="choice-btn" data-stim="amannan" type="button">&alpha;-mannans (Dectin-2)</button>
+              <button class="choice-btn active" data-stim="ecoli" type="button"><em>E. coli</em> (Gram-negative bacterium)</button>
+              <button class="choice-btn" data-stim="rotavirus" type="button">Rotavirus (dsRNA virus)</button>
+              <button class="choice-btn" data-stim="hsv1" type="button">Herpes simplex virus 1 (DNA virus)</button>
+              <button class="choice-btn" data-stim="candida" type="button"><em>Candida albicans</em> (fungus)</button>
             </div>
           </div>
         </div>
@@ -2014,7 +2016,7 @@
          TAB 3 LOGIC: KNOCKOUT & CLINICAL PERTURBATION SIMULATOR
          ==================================================================== */
       let activeGeno = "wt";
-      let activeKoStim = "lps";
+      let activeKoStim = "ecoli";
 
       const koLayer = document.getElementById("koLayer");
       const koGenotypePill = document.getElementById("koGenotypePill");
@@ -2045,124 +2047,132 @@
       }
 
       function renderKnockout() {
-        const genoLabels = {
-          wt: ["Wild-Type (Intact)", "pill-teal"],
-          myd88: ["MyD88 Mutation", "pill-rose"],
-          irak4: ["IRAK4 Mutation", "pill-rose"],
-          ikk: ["IKK Mutation", "pill-rose"]
-        };
-        koGenotypePill.textContent = genoLabels[activeGeno][0];
-        koGenotypePill.className = "pill " + genoLabels[activeGeno][1];
-        koClinicalReadout.innerHTML = clinicalText[activeGeno];
+        const genoPhenotypes = {
+     wt: "<strong>Wild Type:</strong> All surface, endosomal, and cytosolic PRRs (TLRs, CLRs, RLRs, cGAS–STING) and downstream adaptors (MyD88, TRIF, Syk/CARD9) are intact, generating normal proinflammatory cytokines and Type I Interferons.",
+     myd88: "<strong>MyD88 Loss-of-Function:</strong> Abolishes signaling from almost all TLRs (except TLR3 and the endosomal TLR4–TRIF arm) as well as IL-1R/IL-18R. Causes life-threatening, recurrent <strong>pyogenic bacterial infections</strong> (e.g., <em>S. pneumoniae</em>, <em>S. aureus</em>, <em>P. aeruginosa</em>) with blunted fever/acute-phase responses, while antiviral and antifungal immunity remain largely intact.",
+     tlr4: "<strong>TLR4 Loss-of-Function:</strong> Abolishes recognition of bacterial lipopolysaccharide (LPS) via TLR4/MD-2, causing endotoxin hyporesponsiveness and selective susceptibility to severe <strong>Gram-negative bacterial infections</strong> (e.g., <em>E. coli</em>, <em>Neisseria</em>).",
+     dectin1: "<strong>Dectin-1 Loss-of-Function:</strong> Impairs recognition of fungal &beta;-glucans and hemi-ITAM &rarr; Syk &rarr; CARD9 signaling, reducing phagocytosis, ROS, and proinflammatory cytokine production and increasing susceptibility to <strong>mucocutaneous fungal infections</strong> (e.g., chronic <em>Candida albicans</em> candidiasis).",
+     tlr3: "<strong>TLR3 Loss-of-Function:</strong> Abolishes endosomal sensing of viral double-stranded RNA (dsRNA) via TRIF &rarr; IRF3, impairing Type I Interferon production and causing selective susceptibility to viral infections (classically <strong>Herpes simplex encephalitis [HSE]</strong> and impaired dsRNA virus control).",
+     dectin2: "<strong>Dectin-2 Loss-of-Function:</strong> Impairs recognition of fungal &alpha;-mannans (especially on <em>Candida</em> hyphae) via the ITAM-bearing co-receptor FcR&gamma; &rarr; Syk &rarr; CARD9, blunting antifungal cytokine and ROS responses.",
+     cgas: "<strong>cGAS Loss-of-Function:</strong> Eliminates cytosolic double-stranded DNA sensing and 2'3'-cGAMP synthesis, preventing STING &rarr; TBK1 &rarr; IRF3 activation and severely impairing <strong>Type I Interferon</strong> defense against DNA viruses (e.g., HSV-1)."
+   };
 
-        let svg = "";
-        if (activeKoStim === "lps") {
-          const myd88St = activeGeno === "myd88" ? "broken" : "ok";
-          const irak4St = activeGeno === "myd88" ? "downstream-off" : (activeGeno === "irak4" ? "broken" : "ok");
-          const ikkSt = (activeGeno === "myd88" || activeGeno === "irak4") ? "downstream-off" : (activeGeno === "ikk" ? "broken" : "ok");
-          const nfkbSt = activeGeno === "wt" ? "ok" : "downstream-off";
+   function renderKnockout() {
+     const clinicalBoxP = document.querySelector("#tab3 .clinical-box p");
+     if (clinicalBoxP && genoPhenotypes[activeGeno]) {
+       clinicalBoxP.innerHTML = genoPhenotypes[activeGeno];
+     }
 
-          svg += drawNode(24, 95, 115, 42, "LPS → TLR4", "ok");
-          // Top branch: MyD88 -> IRAK4 -> IKK -> NF-kB
-          svg += `<path d="M 139 105 L 185 65" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(188, 42, 100, 40, "MyD88", myd88St);
-          svg += `<path d="M 288 62 L 325 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(328, 42, 105, 40, "IRAK1 / 4", irak4St);
-          svg += `<path d="M 433 62 L 470 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(473, 42, 95, 40, "IKK → IκB", ikkSt);
-          svg += `<path d="M 568 62 L 605 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(608, 42, 128, 40, "NF-κB → TNFα", nfkbSt);
+     let svg = "";
 
-          // Bottom branch: TRIF -> IRF3 (intact in all 3 knockouts)
-          svg += `<path d="M 139 125 L 185 170" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(188, 152, 115, 40, "TRIF Branch", "ok");
-          svg += `<path d="M 303 172 L 370 172" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(373, 152, 175, 40, "IRF3 → Type I IFNs", "ok");
+     if (activeKoStim === "ecoli") {
+       const tlr4St = activeGeno === "tlr4" ? "broken" : "ok";
+       const myd88St = activeGeno === "tlr4" ? "downstream-off" : (activeGeno === "myd88" ? "broken" : "ok");
+       const nfkbSt = (activeGeno === "tlr4" || activeGeno === "myd88") ? "downstream-off" : "ok";
+       const trifSt = activeGeno === "tlr4" ? "downstream-off" : "ok";
+       const irf3St = activeGeno === "tlr4" ? "downstream-off" : "ok";
 
-          if (activeGeno === "wt") {
-            koPathwayReadout.innerHTML = "<strong>Intact:</strong> TLR4 activates both the MyD88 → IRAK1/4 → IKK → NF-κB branch (TNFα) and the TRIF branch.";
-          } else {
-            koPathwayReadout.innerHTML = `<strong>Partial Block:</strong> The MyD88-dependent NF-κB branch is blocked at <strong>${activeGeno.toUpperCase()}</strong> (preventing TNFα induction), while TLR4's <strong>TRIF branch remains intact</strong>.`;
-          }
-        } else if (activeKoStim === "dsrna") {
-          svg += drawNode(45, 98, 130, 44, "dsRNA → TLR3", "ok");
-          svg += `<path d="M 175 120 L 245 120" stroke="#0d9488" stroke-width="2.5"/>`;
-          svg += drawNode(248, 98, 135, 44, "TRIF (Only)", "ok");
-          svg += `<path d="M 383 120 L 455 120" stroke="#0d9488" stroke-width="2.5"/>`;
-          svg += drawNode(458, 98, 225, 44, "P-IRF3 → Type I IFNs (IFNα/β)", "ok");
+       svg += drawNode(20, 95, 130, 42, "E. coli (LPS)", "ok");
+       svg += `<path d="M 150 116 L 182 116" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(185, 95, 125, 42, "TLR4 / MD-2", tlr4St);
 
-          koPathwayReadout.innerHTML = "<strong>Completely Intact!</strong> TLR3 signals exclusively through <strong>TRIF → IRF3</strong> and does not require MyD88, IRAK4, or IKK for Type I Interferon production.";
-        } else if (activeKoStim === "cpg") {
-          const myd88St = activeGeno === "myd88" ? "broken" : "ok";
-          const irak4St = activeGeno === "myd88" ? "downstream-off" : (activeGeno === "irak4" ? "broken" : "ok");
-          const irf7St = (activeGeno === "myd88" || activeGeno === "irak4") ? "downstream-off" : "ok";
+       // Top arm: MyD88 -> IRAK1/4 -> NF-kB
+       svg += `<path d="M 310 105 L 350 62" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(353, 42, 135, 40, "MyD88 → IRAK1/4", myd88St);
+       svg += `<path d="M 488 62 L 525 62" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(528, 42, 205, 40, "NF-κB → TNFα / IL-1β / IL-6", nfkbSt);
 
-          svg += drawNode(35, 98, 135, 44, "CpG DNA → TLR9", "ok");
-          svg += `<path d="M 170 120 L 215 120" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(218, 98, 110, 44, "MyD88", myd88St);
-          svg += `<path d="M 328 120 L 370 120" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(373, 98, 125, 44, "IRAK1 / 4", irak4St);
-          svg += `<path d="M 498 120 L 538 120" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(541, 98, 190, 44, "Direct P-IRF7 → IFNα/β", irf7St);
+       // Bottom arm: Endosomal TRIF -> TBK1 -> IRF3
+       svg += `<path d="M 310 127 L 350 168" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(353, 150, 135, 40, "TRIF → TBK1", trifSt);
+       svg += `<path d="M 488 170 L 525 170" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(528, 150, 205, 40, "P-IRF3 → Type I IFNs", irf3St);
 
-          if (activeGeno === "wt" || activeGeno === "ikk") {
-            koPathwayReadout.innerHTML = activeGeno === "ikk"
-              ? "<strong>IRF7 Branch Intact:</strong> TLR9 recruits MyD88 and IRAK1/4 to <strong>directly phosphorylate IRF7</strong>, bypassing IKK/IκB degradation."
-              : "<strong>Intact:</strong> TLR9 signals via MyD88 and IRAK1/4 to directly phosphorylate IRF7, inducing Type I Interferons.";
-          } else {
-            koPathwayReadout.innerHTML = `<strong>Blocked at ${activeGeno.toUpperCase()}:</strong> Loss of ${activeGeno.toUpperCase()} abolishes TLR9 signaling to IRF7 and Type I Interferons.`;
-          }
-        } else if (activeKoStim === "bglucan") {
-          const ikkSt = activeGeno === "ikk" ? "broken" : "ok";
-          const nfkbSt = activeGeno === "ikk" ? "downstream-off" : "ok";
+       if (activeGeno === "tlr4") {
+         koPathwayReadout.innerHTML = "<strong>Blocked at TLR4:</strong> Loss of TLR4 prevents recognition of <em>E. coli</em> LPS, shutting down <strong>both</strong> the plasma-membrane MyD88 &rarr; NF-&kappa;B arm and the endosomal TRIF &rarr; IRF3 arm (leaving only minor backup sensing via accessory bacterial PAMPs like flagellin/TLR5 or CpG/TLR9).";
+       } else if (activeGeno === "myd88") {
+         koPathwayReadout.innerHTML = "<strong>Partial Block at MyD88:</strong> TLR4 &rarr; MyD88 &rarr; IRAK1/4 &rarr; NF-&kappa;B (and backup TLR2/5/9) is blocked, abolishing rapid proinflammatory cytokine bursts, while the <strong>endosomal TLR4 &rarr; TRIF &rarr; IRF3</strong> Type I IFN branch remains intact.";
+       } else {
+         koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> <em>E. coli</em> LPS engages CD14 and TLR4/MD-2 to activate both MyD88 &rarr; NF-&kappa;B and endosomal TRIF &rarr; IRF3; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> does not impair Gram-negative LPS recognition.`;
+       }
+     } else if (activeKoStim === "rotavirus") {
+       const tlr3St = activeGeno === "tlr3" ? "broken" : "ok";
+       const trifSt = activeGeno === "tlr3" ? "downstream-off" : "ok";
+       const irf3St = activeGeno === "tlr3" ? "downstream-off" : "ok";
 
-          svg += drawNode(20, 95, 140, 42, "β-glucans → Dectin-1", "ok");
-          svg += `<path d="M 160 105 L 195 62" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(198, 42, 125, 40, "hemi-ITAM → Syk", "ok");
-          svg += `<path d="M 323 62 L 348 62" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(351, 42, 145, 40, "CARD9 / Bcl-10 / MALT1", "ok");
-          svg += `<path d="M 496 62 L 521 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(524, 42, 105, 40, "IKK complex", ikkSt);
-          svg += `<path d="M 629 62 L 652 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(655, 42, 88, 40, "NF-κB", nfkbSt);
+       svg += drawNode(25, 96, 155, 44, "Rotavirus (dsRNA)", "ok");
+       svg += `<path d="M 180 118 L 215 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(218, 96, 130, 44, "Endosomal TLR3", tlr3St);
+       svg += `<path d="M 348 118 L 385 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(388, 96, 135, 44, "TRIF → TBK1", trifSt);
+       svg += `<path d="M 523 118 L 558 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(561, 96, 175, 44, "P-IRF3 → Type I IFNs", irf3St);
 
-          svg += `<path d="M 260 82 L 308 168" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(310, 152, 240, 40, "ROS + MAPK (AP-1) / Ca²⁺ (NFAT)", "ok");
+       if (activeGeno === "tlr3") {
+         koPathwayReadout.innerHTML = "<strong>Blocked at TLR3:</strong> Loss of endosomal TLR3 abolishes dsRNA-triggered recruitment of <strong>TRIF &rarr; TBK1 &rarr; P-IRF3</strong>, severely blunting endosomal Type I Interferon antiviral defense against Rotavirus (leaving only cytosolic RLR/MAVS backup).";
+       } else if (activeGeno === "myd88") {
+         koPathwayReadout.innerHTML = "<strong>Completely Intact!</strong> TLR3 senses viral dsRNA and signals exclusively through <strong>TRIF &rarr; TBK1 &rarr; IRF3</strong>, completely bypassing MyD88.";
+       } else {
+         koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> Rotavirus dsRNA activates endosomal <strong>TLR3 &rarr; TRIF &rarr; TBK1 &rarr; P-IRF3</strong> to induce Type I Interferons; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> is not required for dsRNA sensing.`;
+       }
+     } else if (activeKoStim === "hsv1") {
+       const cgasSt = activeGeno === "cgas" ? "broken" : "ok";
+       const stingSt = activeGeno === "cgas" ? "downstream-off" : "ok";
+       const irf3St = activeGeno === "cgas" ? "downstream-off" : "ok";
 
-          if (activeGeno === "ikk") {
-            koPathwayReadout.innerHTML = "<strong>Partial Block at IKK:</strong> Dectin-1 (hemi-ITAM &rarr; Syk &rarr; CARD9/Bcl-10/MALT1) does not require MyD88 or IRAK4, but the <strong>IKK mutation blocks NF-&kappa;B activation</strong>. Upstream Syk-driven ROS, MAPK (AP-1), and Ca<sup>2+</sup>/Calcineurin (NFAT) branches remain intact.";
-          } else if (activeGeno === "myd88" || activeGeno === "irak4") {
-            koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> Differently from TLRs, Dectin-1 recognizes fungal &beta;-glucans and signals through a <strong>hemi-ITAM &rarr; Syk &rarr; CARD9/Bcl-10/MALT1</strong> cascade, bypassing <strong>${activeGeno.toUpperCase()}</strong> to activate NF-&kappa;B, ROS, proinflammatory cytokines, and phagocytosis.`;
-          } else {
-            koPathwayReadout.innerHTML = "<strong>Intact:</strong> Fungal &beta;-glucans bind Dectin-1 (hemi-ITAM), triggering phagocytosis and signaling via Syk &rarr; CARD9/Bcl-10/MALT1 &rarr; IKK to activate NF-&kappa;B, proinflammatory cytokines, and ROS.";
-          }
-        } else if (activeKoStim === "amannan") {
-          const ikkSt = activeGeno === "ikk" ? "broken" : "ok";
-          const nfkbSt = activeGeno === "ikk" ? "downstream-off" : "ok";
+       svg += drawNode(20, 96, 155, 44, "HSV-1 (dsDNA)", "ok");
+       svg += `<path d="M 175 118 L 210 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(213, 96, 135, 44, "cGAS → cGAMP", cgasSt);
+       svg += `<path d="M 348 118 L 383 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(386, 96, 135, 44, "STING (ER) → TBK1", stingSt);
+       svg += `<path d="M 521 118 L 556 118" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(559, 96, 178, 44, "P-IRF3 → Type I IFNs", irf3St);
 
-          svg += drawNode(20, 95, 140, 42, "α-mannans → Dectin-2", "ok");
-          svg += `<path d="M 160 105 L 195 62" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(198, 42, 125, 40, "FcRγ (ITAM) → Syk", "ok");
-          svg += `<path d="M 323 62 L 348 62" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(351, 42, 145, 40, "CARD9 / Bcl-10 / MALT1", "ok");
-          svg += `<path d="M 496 62 L 521 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(524, 42, 105, 40, "IKK complex", ikkSt);
-          svg += `<path d="M 629 62 L 652 62" stroke="#64748b" stroke-width="2"/>`;
-          svg += drawNode(655, 42, 88, 40, "NF-κB", nfkbSt);
+       if (activeGeno === "cgas") {
+         koPathwayReadout.innerHTML = "<strong>Blocked at cGAS:</strong> Without cytosolic cGAS, HSV-1 genomic dsDNA cannot trigger synthesis of the cyclic dinucleotide <strong>2'3'-cGAMP</strong>, preventing ER-resident STING &rarr; TBK1 &rarr; P-IRF3 activation and Type I Interferon production.";
+       } else if (activeGeno === "tlr3") {
+         koPathwayReadout.innerHTML = "<strong>Cytosolic cGAS–STING Intact (Secondary TLR3 Arm Lost):</strong> Cytosolic HSV-1 DNA still activates <strong>cGAS &rarr; cGAMP &rarr; STING &rarr; IRF3</strong>, although loss of TLR3 impairs detection of viral dsRNA replication intermediates (critical in the CNS against Herpes simplex encephalitis).";
+       } else if (activeGeno === "myd88") {
+         koPathwayReadout.innerHTML = "<strong>Cytosolic cGAS–STING Intact (Secondary TLR9 Arm Lost):</strong> Main cytosolic DNA sensing via <strong>cGAS &rarr; cGAMP &rarr; STING &rarr; IRF3</strong> functions normally, while secondary endosomal CpG sensing via TLR9 &rarr; MyD88 &rarr; IRF7 is lost.";
+       } else {
+         koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> HSV-1 genomic DNA activates <strong>cGAS &rarr; 2'3'-cGAMP &rarr; STING (ER) &rarr; TBK1 &rarr; P-IRF3</strong> to drive Type I Interferons; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> is not required.`;
+       }
+     } else if (activeKoStim === "candida") {
+       const dec1St = activeGeno === "dectin1" ? "broken" : "ok";
+       const dec2St = activeGeno === "dectin2" ? "broken" : "ok";
+       const bothBroken = activeGeno === "dectin1" && activeGeno === "dectin2";
+       const sykSt = bothBroken ? "downstream-off" : "ok";
 
-          svg += `<path d="M 260 82 L 308 168" stroke="#0d9488" stroke-width="2"/>`;
-          svg += drawNode(310, 152, 240, 40, "ROS + MAPK (AP-1) / Ca²⁺ (NFAT)", "ok");
+       svg += drawNode(20, 95, 145, 42, "Candida albicans", "ok");
 
-          if (activeGeno === "ikk") {
-            koPathwayReadout.innerHTML = "<strong>Partial Block at IKK:</strong> Dectin-2 pairs with its ITAM-containing co-receptor (FcR&gamma;) to activate Syk &rarr; CARD9/Bcl-10/MALT1, but the <strong>IKK mutation blocks downstream NF-&kappa;B activation</strong> while leaving ROS, AP-1, and NFAT branches intact.";
-          } else if (activeGeno === "myd88" || activeGeno === "irak4") {
-            koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> Dectin-2 lacks an ITAM domain and uses the co-receptor <strong>FcR&gamma;</strong> to signal via Syk &rarr; CARD9/Bcl-10/MALT1, bypassing <strong>${activeGeno.toUpperCase()}</strong> to induce proinflammatory cytokines and ROS.`;
-          } else {
-            koPathwayReadout.innerHTML = "<strong>Intact:</strong> Fungal &alpha;-mannans bind Dectin-2, which couples with the ITAM-bearing co-receptor FcR&gamma; to activate Syk &rarr; CARD9/Bcl-10/MALT1 &rarr; IKK, driving NF-&kappa;B, proinflammatory cytokines, and ROS.";
-          }
-        }
-        koLayer.innerHTML = svg;
-      }
+       // Top branch: beta-glucans -> Dectin-1 (hemi-ITAM)
+       svg += `<path d="M 165 105 L 205 62" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(208, 42, 175, 40, "β-glucans → Dectin-1", dec1St);
+       svg += `<path d="M 383 62 L 425 105" stroke="#64748b" stroke-width="2"/>`;
+
+       // Bottom branch: alpha-mannans -> Dectin-2 / FcRg (ITAM)
+       svg += `<path d="M 165 127 L 205 168" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(208, 150, 175, 40, "α-mannans → Dectin-2/FcRγ", dec2St);
+       svg += `<path d="M 383 170 L 425 127" stroke="#64748b" stroke-width="2"/>`;
+
+       // Shared downstream CLR hub
+       svg += drawNode(428, 95, 145, 42, "Syk → CARD9/Bcl10/MALT1", sykSt);
+       svg += `<path d="M 573 116 L 602 116" stroke="#64748b" stroke-width="2"/>`;
+       svg += drawNode(605, 95, 138, 42, "NF-κB + ROS / NFAT", sykSt);
+
+       if (activeGeno === "dectin1") {
+         koPathwayReadout.innerHTML = "<strong>Partial Block at Dectin-1:</strong> Loss of Dectin-1 abolishes hemi-ITAM recognition of fungal <strong>&beta;-glucans</strong> (impairing phagocytosis, ROS, and cytokine induction), while <strong>Dectin-2 / FcR&gamma;</strong> still partially compensates by sensing fungal &alpha;-mannans.";
+       } else if (activeGeno === "dectin2") {
+         koPathwayReadout.innerHTML = "<strong>Partial Block at Dectin-2:</strong> Loss of Dectin-2 abolishes ITAM-coupled (FcR&gamma;) recognition of fungal <strong>&alpha;-mannans</strong> (especially on hyphae), while <strong>Dectin-1</strong> still partially compensates by sensing &beta;-glucans.";
+       } else if (activeGeno === "myd88" || activeGeno === "tlr4") {
+         koPathwayReadout.innerHTML = `<strong>Core Antifungal CLR Pathways Intact!</strong> Both Dectin-1 (&beta;-glucans) and Dectin-2/FcR&gamma; (&alpha;-mannans) signal through <strong>Syk &rarr; CARD9/Bcl-10/MALT1</strong> independently of <strong>${activeGeno.toUpperCase()}</strong> (losing only minor accessory TLR2/4 mannoprotein co-stimulation).`;
+       } else {
+         koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> <em>Candida albicans</em> cell-wall &beta;-glucans (Dectin-1) and &alpha;-mannans (Dectin-2/FcR&gamma;) activate <strong>Syk &rarr; CARD9/Bcl-10/MALT1 &rarr; NF-&kappa;B</strong>, ROS, and phagocytosis; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> does not disrupt fungal CLR signaling.`;
+       }
+     }
+
+     koLayer.innerHTML = svg;
+   }
 
       document.querySelectorAll("#genotypeBtns .choice-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
