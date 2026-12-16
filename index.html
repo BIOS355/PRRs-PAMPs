@@ -1203,6 +1203,7 @@
               <button class="choice-btn" data-geno="tlr3" type="button">TLR3 mutation</button>
               <button class="choice-btn" data-geno="dectin2" type="button">Dectin-2 mutation</button>
               <button class="choice-btn" data-geno="cgas" type="button">cGAS mutation</button>
+              <button class="choice-btn" data-geno="card9" type="button">CARD9 KO</button>
             </div>
           </div>
 
@@ -2006,7 +2007,8 @@
      dectin1: "Dectin-1 Mutation",
      tlr3: "TLR3 Mutation",
      dectin2: "Dectin-2 Mutation",
-     cgas: "cGAS Mutation"
+     cgas: "cGAS Mutation",
+     card9: "CARD9 KO"
    };
 
    const genoPhenotypes = {
@@ -2016,7 +2018,8 @@
      dectin1: "<strong>Dectin-1 Loss-of-Function:</strong> Impairs recognition of fungal &beta;-glucans and hemi-ITAM &rarr; Syk &rarr; CARD9 signaling, reducing phagocytosis, ROS, and proinflammatory cytokine production and increasing susceptibility to <strong>mucocutaneous fungal infections</strong> (e.g., chronic <em>Candida albicans</em> candidiasis).",
      tlr3: "<strong>TLR3 Loss-of-Function:</strong> Abolishes endosomal sensing of viral double-stranded RNA (dsRNA) via TRIF &rarr; IRF3, impairing Type I Interferon production and causing selective susceptibility to viral infections (classically <strong>Herpes simplex encephalitis [HSE]</strong> and impaired dsRNA virus control).",
      dectin2: "<strong>Dectin-2 Loss-of-Function:</strong> Impairs recognition of fungal &alpha;-mannans (especially on <em>Candida</em> hyphae) via the ITAM-bearing co-receptor FcR&gamma; &rarr; Syk &rarr; CARD9, blunting antifungal cytokine and ROS responses.",
-     cgas: "<strong>cGAS Loss-of-Function:</strong> Eliminates cytosolic double-stranded DNA sensing and 2'3'-cGAMP synthesis, preventing STING &rarr; TBK1 &rarr; IRF3 activation and severely impairing <strong>Type I Interferon</strong> defense against DNA viruses (e.g., HSV-1)."
+     cgas: "<strong>cGAS Loss-of-Function:</strong> Eliminates cytosolic double-stranded DNA sensing and 2'3'-cGAMP synthesis, preventing STING &rarr; TBK1 &rarr; IRF3 activation and severely impairing <strong>Type I Interferon</strong> defense against DNA viruses (e.g., HSV-1).",
+     card9: "<strong>CARD9 Loss-of-Function (KO):</strong> Abolishes the shared downstream adaptor complex (CARD9/Bcl-10/MALT1) used by <strong>both</strong> Dectin-1 and Dectin-2/FcR&gamma;. Unlike single Dectin-1 or Dectin-2 mutations, CARD9 KO completely blocks CLR-driven NF-&kappa;B activation, causing severe susceptibility to <strong>invasive and chronic mucocutaneous fungal infections</strong> (e.g., <em>Candida albicans</em>, deep dermatophytosis, CNS candidiasis)."
    };
 
    function drawNode(x, y, w, h, label, status) {
@@ -2121,7 +2124,8 @@
        const dec1St = activeGeno === "dectin1" ? "broken" : "ok";
        const dec2St = activeGeno === "dectin2" ? "broken" : "ok";
        const bothBroken = activeGeno === "dectin1" && activeGeno === "dectin2";
-       const sykSt = bothBroken ? "downstream-off" : "ok";
+       const sykSt = activeGeno === "card9" ? "broken" : (bothBroken ? "downstream-off" : "ok");
+       const outSt = (activeGeno === "card9" || bothBroken) ? "downstream-off" : "ok";
 
        svg += drawNode(20, 95, 145, 42, "Candida albicans", "ok");
 
@@ -2138,9 +2142,11 @@
        // Shared downstream CLR hub
        svg += drawNode(428, 95, 145, 42, "Syk → CARD9/Bcl10/MALT1", sykSt);
        svg += `<path d="M 573 116 L 602 116" stroke="#64748b" stroke-width="2"/>`;
-       svg += drawNode(605, 95, 138, 42, "NF-κB + ROS / NFAT", sykSt);
+       svg += drawNode(605, 95, 138, 42, "NF-κB + ROS / NFAT", outSt);
 
-       if (activeGeno === "dectin1") {
+       if (activeGeno === "card9") {
+         koPathwayReadout.innerHTML = "<strong>Complete Block at CARD9:</strong> Both Dectin-1 (&beta;-glucans) and Dectin-2/FcR&gamma; (&alpha;-mannans) still bind <em>Candida albicans</em>, but loss of the shared <strong>CARD9/Bcl-10/MALT1</strong> hub prevents downstream NF-&kappa;B activation and proinflammatory cytokine production from <strong>both</strong> pathways.";
+       } else if (activeGeno === "dectin1") {
          koPathwayReadout.innerHTML = "<strong>Partial Block at Dectin-1:</strong> Loss of Dectin-1 abolishes hemi-ITAM recognition of fungal <strong>&beta;-glucans</strong> (impairing phagocytosis, ROS, and cytokine induction), while <strong>Dectin-2 / FcR&gamma;</strong> still partially compensates by sensing fungal &alpha;-mannans.";
        } else if (activeGeno === "dectin2") {
          koPathwayReadout.innerHTML = "<strong>Partial Block at Dectin-2:</strong> Loss of Dectin-2 abolishes ITAM-coupled (FcR&gamma;) recognition of fungal <strong>&alpha;-mannans</strong> (especially on hyphae), while <strong>Dectin-1</strong> still partially compensates by sensing &beta;-glucans.";
