@@ -831,18 +831,39 @@
     .sign-chip {
       padding: 0.5rem 0.6rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-light);
-      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-med);
+      background: #ffffff;
+      color: var(--navy-900);
+      font-family: inherit;
       text-align: center;
       font-size: 0.78rem;
+      cursor: pointer;
       transition: var(--transition);
     }
 
-    .sign-chip.active {
-      background: var(--rose-50);
+    .sign-chip:hover {
+      background: var(--bg-subtle);
+      border-color: var(--slate-500);
+    }
+
+    .sign-chip.selected {
+      background: var(--indigo-50);
+      border-color: var(--indigo-600);
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sign-chip.correct {
+      background: var(--emerald-100);
+      border-color: var(--emerald-700);
+      color: #065f46;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sign-chip.incorrect {
+      background: var(--rose-100);
       border-color: var(--rose-600);
       color: var(--rose-700);
-      box-shadow: var(--shadow-sm);
     }
 
     .sign-chip strong {
@@ -1328,17 +1349,21 @@
 
           <div id="inflStepDesc" class="notes-box" style="margin-top:0.5rem;"></div>
 
-          <!-- 5 Cardinal Signs Chips -->
-          <div style="margin-top:0.9rem; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">
-            Five Cardinal Signs of Inflammation
+          <!-- 5 Cardinal Signs Interactive Check -->
+          <div style="margin-top:0.9rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">
+              Select Active Cardinal Signs at This Stage
+            </span>
+            <button id="btnCheckSigns" class="btn btn-sm btn-primary" type="button">Check Signs</button>
           </div>
           <div class="signs-grid" id="cardinalSignsGrid">
-            <div class="sign-chip" data-sign="heat"><strong>Heat</strong>calor</div>
-            <div class="sign-chip" data-sign="redness"><strong>Redness</strong>rubor</div>
-            <div class="sign-chip" data-sign="swelling"><strong>Swelling</strong>tumor</div>
-            <div class="sign-chip" data-sign="pain"><strong>Pain</strong>dolor</div>
-            <div class="sign-chip" data-sign="loss"><strong>Loss of Function</strong>temp. or perm.</div>
+            <button type="button" class="sign-chip" data-sign="heat"><strong>Heat</strong>calor</button>
+            <button type="button" class="sign-chip" data-sign="redness"><strong>Redness</strong>rubor</button>
+            <button type="button" class="sign-chip" data-sign="swelling"><strong>Swelling</strong>tumor</button>
+            <button type="button" class="sign-chip" data-sign="pain"><strong>Pain</strong>dolor</button>
+            <button type="button" class="sign-chip" data-sign="loss"><strong>Loss of Function</strong>temp. or perm.</button>
           </div>
+          <div id="inflSignFeedback" class="feedback-banner"></div>
           <p style="font-size:0.78rem; color:var(--slate-500); margin-top:0.65rem;">
             Inflammation can be <strong>acute</strong> (immediate) or <strong>chronic</strong> (constant); loss of function can be temporary or permanent.
           </p>
@@ -2087,7 +2112,7 @@
        if (activeGeno === "tlr4") {
          koPathwayReadout.innerHTML = "<strong>Blocked at TLR4:</strong> Loss of TLR4 prevents recognition of <em>E. coli</em> LPS, shutting down <strong>both</strong> the plasma-membrane MyD88 &rarr; NF-&kappa;B arm and the endosomal TRIF &rarr; IRF3 arm (leaving only minor backup sensing via accessory bacterial PAMPs like flagellin/TLR5).";
        } else if (activeGeno === "myd88") {
-         koPathwayReadout.innerHTML = "<strong>Completely Intact!</strong> HSV-1 genomic DNA is sensed in the cytosol via <strong>cGAS &rarr; 2'3'-cGAMP &rarr; STING (ER) &rarr; TBK1 &rarr; P-IRF3</strong> to drive Type I Interferons, which operates independently of MyD88.";
+         koPathwayReadout.innerHTML = "<strong>Partial Block (MyD88 Arm Lost, TRIF Arm Intact):</strong> TLR4 still binds <em>E. coli</em> LPS, but loss of <strong>MyD88</strong> blocks <strong>IRAK1/4 &rarr; NF-&kappa;B</strong> proinflammatory cytokine production (TNF&alpha;, IL-1&beta;, IL-6), whereas the endosomal <strong>TRIF &rarr; TBK1 &rarr; P-IRF3</strong> Type I Interferon arm remains intact.";
        } else {
          koPathwayReadout.innerHTML = `<strong>Completely Intact!</strong> <em>E. coli</em> LPS engages CD14 and TLR4/MD-2 to activate both MyD88 &rarr; NF-&kappa;B and endosomal TRIF &rarr; IRF3; <strong>${activeGeno === "wt" ? "Wild type" : activeGeno.toUpperCase()}</strong> does not impair Gram-negative LPS recognition.`;
        }
@@ -2270,30 +2295,107 @@
       const inflSteps = [
      {
        title: "Step 1: Vasodilation & Neutrophil Rolling",
-       desc: "Activated tissue macrophages release <strong>cytokines</strong> and lipid mediators that dilate blood vessels (&rarr; <strong>Heat [calor]</strong> and <strong>Redness [rubor]</strong>) and induce endothelial cells to express <strong>E-selectin</strong>, weakly tethering circulating <strong>neutrophils</strong> so they slow down and roll.",
-       signs: ["heat", "redness"]
+       desc: "Activated tissue macrophages release <strong>cytokines</strong> and lipid mediators that dilate local blood vessels (increasing blood flow) and induce endothelial cells to express <strong>E-selectin</strong>, weakly tethering circulating <strong>neutrophils</strong> so they slow down and roll.",
+       signs: ["heat", "redness"],
+       signExplain: "Increased local blood flow from vasodilation produces <strong>Heat (calor)</strong> and <strong>Redness (rubor)</strong>. Significant plasma leakage (edema) has not occurred yet."
      },
      {
        title: "Step 2: Tight Binding (Chemokines & ICAM-1)",
        desc: "<strong>Chemokines</strong> presented on the endothelium bind rolling <strong>neutrophils</strong> and trigger conformational activation of leukocyte integrins (<strong>LFA-1 / &alpha;L&beta;2</strong>), which bind strongly to <strong>ICAM-1</strong> on endothelial cells to arrest the neutrophils.",
-       signs: ["heat", "redness"]
+       signs: ["heat", "redness"],
+       signExplain: "Vasodilation continues to drive <strong>Heat (calor)</strong> and <strong>Redness (rubor)</strong> while neutrophils arrest along the vessel wall prior to extravasation."
      },
      {
        title: "Step 3: Diapedesis & Chemokine-Guided Migration",
        desc: "Arrested <strong>neutrophils</strong> squeeze between endothelial cell junctions and cross the <strong>basement membrane</strong> (<strong>diapedesis</strong>), then migrate through the infected tissue along a <strong>chemokine</strong> concentration gradient.",
-       signs: ["heat", "redness"]
+       signs: ["heat", "redness"],
+       signExplain: "<strong>Heat (calor)</strong> and <strong>Redness (rubor)</strong> remain active during leukocyte diapedesis, just before widespread endothelial junction widening causes overt tissue edema."
      },
      {
-       title: "Step 4: Vascular Permeability, Edema & Pain",
-       desc: "Endothelial junctions widen, allowing <strong>plasma fluid leakage (edema)</strong> into the tissue &rarr; <strong>Swelling (tumor)</strong> and <strong>Pain (dolor)</strong>, which together can produce temporary or permanent <strong>Loss of function</strong>.",
-       signs: ["heat", "redness", "swelling", "pain", "loss"]
+       title: "Step 4: Vascular Permeability, Edema & Nociceptor Activation",
+       desc: "Endothelial junctions widen, allowing <strong>plasma fluid leakage (edema)</strong> into the interstitial tissue while inflammatory mediators sensitize local nerve endings.",
+       signs: ["heat", "redness", "swelling", "pain", "loss"],
+       signExplain: "Alongside <strong>Heat</strong> and <strong>Redness</strong>, plasma fluid leakage causes <strong>Swelling (tumor)</strong>, tissue pressure and mediators trigger <strong>Pain (dolor)</strong>, and together they cause temporary or permanent <strong>Loss of function</strong>."
      }
    ];
 
    let inflStepIdx = 0;
+   const inflSelectedSigns = inflSteps.map(() => new Set());
+   const inflSolved = inflSteps.map(() => false);
    const inflStepPill = document.getElementById("inflStepPill");
    const inflStepDesc = document.getElementById("inflStepDesc");
    const inflSvgLayer = document.getElementById("inflLayer");
+   const inflSignFeedback = document.getElementById("inflSignFeedback");
+
+   function updateSignChipsUI() {
+     const st = inflSteps[inflStepIdx];
+     const selected = inflSelectedSigns[inflStepIdx];
+     const solved = inflSolved[inflStepIdx];
+
+     document.querySelectorAll("#cardinalSignsGrid .sign-chip").forEach((chip) => {
+       const sign = chip.getAttribute("data-sign");
+       chip.classList.remove("selected", "correct", "incorrect");
+       if (solved && st.signs.includes(sign)) {
+         chip.classList.add("correct");
+       } else if (selected.has(sign)) {
+         chip.classList.add("selected");
+       }
+     });
+
+     if (solved) {
+       inflSignFeedback.className = "feedback-banner show success";
+       inflSignFeedback.innerHTML = `<strong>Correct!</strong> ${st.signExplain}`;
+     } else {
+       inflSignFeedback.className = "feedback-banner";
+       inflSignFeedback.textContent = "";
+     }
+   }
+
+   document.querySelectorAll("#cardinalSignsGrid .sign-chip").forEach((chip) => {
+     chip.addEventListener("click", () => {
+       const sign = chip.getAttribute("data-sign");
+       const selected = inflSelectedSigns[inflStepIdx];
+       inflSolved[inflStepIdx] = false;
+       if (selected.has(sign)) {
+         selected.delete(sign);
+       } else {
+         selected.add(sign);
+       }
+       updateSignChipsUI();
+     });
+   });
+
+   document.getElementById("btnCheckSigns").addEventListener("click", () => {
+     const st = inflSteps[inflStepIdx];
+     const selected = inflSelectedSigns[inflStepIdx];
+
+     if (selected.size === 0) {
+       inflSignFeedback.className = "feedback-banner show error";
+       inflSignFeedback.textContent = "Select at least one cardinal sign above before checking.";
+       return;
+     }
+
+     const missing = st.signs.filter((s) => !selected.has(s));
+     const extra = Array.from(selected).filter((s) => !st.signs.includes(s));
+
+     if (missing.length === 0 && extra.length === 0) {
+       inflSolved[inflStepIdx] = true;
+       updateSignChipsUI();
+     } else {
+       document.querySelectorAll("#cardinalSignsGrid .sign-chip").forEach((chip) => {
+         const sign = chip.getAttribute("data-sign");
+         chip.classList.remove("selected", "correct", "incorrect");
+         if (selected.has(sign)) {
+           chip.classList.add(st.signs.includes(sign) ? "correct" : "incorrect");
+         }
+       });
+       const hints = [];
+       if (missing.length > 0) hints.push(`${missing.length} active sign${missing.length > 1 ? "s" : ""} missed`);
+       if (extra.length > 0) hints.push(`${extra.length} sign${extra.length > 1 ? "s" : ""} not yet present at this stage`);
+       inflSignFeedback.className = "feedback-banner show error";
+       inflSignFeedback.innerHTML = `<strong>Not quite</strong> (${hints.join("; ")}). Adjust your selection and click <strong>Check Signs</strong> again.`;
+     }
+   });
 
    function drawPillLabel(cx, cy, text, strokeColor = "#cbd5e1", textColor = "#1e293b", fillColor = "#ffffff") {
      const w = Math.max(66, text.length * 6.3 + 16);
@@ -2343,9 +2445,7 @@
        d.classList.toggle("active", i === inflStepIdx);
      });
 
-     document.querySelectorAll("#cardinalSignsGrid .sign-chip").forEach((chip) => {
-       chip.classList.toggle("active", st.signs.includes(chip.getAttribute("data-sign")));
-     });
+     updateSignChipsUI();
 
      const topBmY = 118;
      const topEndoY = 124;
