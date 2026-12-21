@@ -1028,7 +1028,7 @@
             <div style="margin-top:1rem; padding:0.85rem 1rem; background:var(--indigo-50); border:1px solid var(--indigo-100); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
               <div>
                 <strong style="color:var(--indigo-700); font-size:0.86rem;">Active Recall Challenge:</strong>
-                <span style="font-size:0.86rem; color:var(--navy-800);">Match the stimulus above to its exact compartment, receptor, adaptor/domain, and output.</span>
+                <span style="font-size:0.86rem; color:var(--navy-800);">Match the stimulus above to its exact compartment, receptor, and adaptor/domain.</span>
               </div>
               <button id="btnNextChallenge" class="btn btn-sm btn-navy" type="button">Random Stimulus</button>
             </div>
@@ -1069,17 +1069,7 @@
                 </select>
               </div>
               <div class="field-group">
-                <label for="qOutput">4. Primary Output</label>
-                <select id="qOutput">
-                  <option value="">-- Select Output --</option>
-                  <option value="NF-κB → Inflammatory cytokines (TNFα)">NF-&kappa;B &rarr; Inflammatory cytokines (TNF&alpha;)</option>
-                  <option value="IRF3 → Type I Interferons (IFNα/β)">IRF3 &rarr; Type I Interferons (IFN&alpha;/&beta;)</option>
-                  <option value="Proinflammatory cytokines & ROS (Phagocytosis)">Proinflammatory cytokines &amp; ROS (Phagocytosis)</option>
-                  <option value="Antiviral response">Antiviral response</option>
-                  <option value="NF-κB activation">NF-&kappa;B activation</option>
-                </select>
-              </div>
-            </div>
+                </div>
 
             <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
               <button id="btnCheckChallenge" class="btn btn-primary" type="button">Check Answer</button>
@@ -1411,7 +1401,7 @@
         {
           id: "lps",
           name: "LPS (Gram-negative bacteria)",
-          shortMeta: "Plasma Membrane • TLR4 / MD-2",
+          shortMeta: "Plasma Membrane • <strong>TLR4</strong> / MD-2",
           compartment: "Plasma Membrane",
           receptor: "TLR4 / MD-2",
           adaptor: "MyD88 & TRIF (TIR domain)",
@@ -1428,15 +1418,15 @@
             "NF-κB → Nucleus → TNFα"
           ],
           notes: [
-            "<strong>Accessory Proteins:</strong> LBP (LPS-binding protein) binds free LPS in blood and transfers it to CD14, which colocalizes with TLR4 and transfers LPS to TLR4/MD-2.",
-            "<strong>Structure:</strong> Extracellular LRR (leucine-rich repeat) motif binds ligand; intracellular TIR domain recruits both <strong>MyD88</strong> and <strong>TRIF</strong>.",
-            "<strong>NF-κB Activation:</strong> MyD88 N-terminal death domain recruits IRAK1/4 → TRAF6 → polyubiquitination of TAB1/2 & TAK1 → TAK1 phosphorylates IKK → IKK phosphorylates IκB → IκB degrades, freeing NF-κB to enter the nucleus and drive inflammatory cytokines (e.g., <strong>TNFα</strong>)."
+            "<strong>Accessory Proteins:</strong> <strong>LBP</strong> (LPS-binding protein) binds free LPS in blood and transfers it to <strong>CD14</strong>, which colocalizes with <strong>TLR4</strong> and transfers LPS to TLR4/MD-2.",
+            "<strong>Structure:</strong> Extracellular <strong>LRR</strong> (leucine-rich repeat) motif binds ligand; intracellular <strong>TIR</strong> domain recruits both <strong>MyD88</strong> and TRIF.",
+            "<strong>NF-κB Activation:</strong> MyD88 N-terminal death domain recruits IRAK1/4 → TRAF6 → polyubiquitination of TAB1/2 & TAK1 → TAK1 phosphorylates <strong>IKK</strong> → IKK phosphorylates <strong>IκB</strong> → IκB degrades, freeing NF-κB to enter the nucleus and drive inflammatory cytokines (e.g., <strong>TNFα</strong>)."
           ]
         },
         {
           id: "dsrna",
           name: "dsRNA (Viruses)",
-          shortMeta: "Endosome • TLR3",
+          shortMeta: "Endosome • <strong>TLR3</strong>",
           compartment: "Endosome",
           receptor: "TLR3",
           adaptor: "TRIF only (TIR domain)",
@@ -1451,15 +1441,15 @@
             "Type I Interferons (IFNα & IFNβ)"
           ],
           notes: [
-            "<strong>Compartment:</strong> TLR3 resides in endosomal compartments to detect internalized viral double-stranded RNA.",
-            "<strong>Adaptor Specificity:</strong> Unlike most TLRs, TLR3 interacts <strong>only with TRIF</strong> (independent of MyD88).",
+            "<strong>Compartment:</strong> <strong>TLR3</strong> resides in endosomal compartments to detect internalized viral double-stranded RNA.",
+            "<strong>Adaptor Specificity:</strong> Unlike most TLRs, TLR3 interacts only with <strong>TRIF</strong> (independent of MyD88).",
             "<strong>Antiviral Output:</strong> Downstream phosphorylation activates <strong>IRF3</strong>, which translocates to the nucleus to induce Type I Interferons (<strong>IFNα</strong> and <strong>IFNβ</strong>)."
           ]
         },
         {
           id: "fungi",
           name: "Fungal β-glucans & α-mannans",
-          shortMeta: "Plasma Membrane • CLRs (Dectin-1 / 2)",
+          shortMeta: "Plasma Membrane • CLRs (<strong>Dectin-1 / 2</strong>)",
           compartment: "Plasma Membrane",
           receptor: "Dectin-1 & Dectin-2 (CLRs)",
           adaptor: "ITAM / hemi-ITAM",
@@ -1472,15 +1462,15 @@
             "Phagocytosis + Cytokines & ROS"
           ],
           notes: [
-            "<strong>Dectin-1:</strong> Recognizes fungal cell-wall <strong>β-glucans</strong>, triggers <strong>phagocytosis</strong>, and has a <strong>hemi-ITAM</strong> so receptors must couple to recruit signaling molecules.",
+            "<strong>Dectin-1:</strong> Recognizes fungal cell-wall <strong>β-glucans</strong>, triggers phagocytosis, and has a hemi-ITAM so receptors must couple to recruit signaling molecules.",
             "<strong>Dectin-2:</strong> Recognizes <strong>α-mannans</strong> and high mannose-type carbohydrates; lacks an ITAM domain so it uses co-receptors to recruit signaling molecules.",
-            "<strong>Output:</strong> Differently from TLRs (which use TIR domains), Dectins signal via ITAMs to produce proinflammatory cytokines and <strong>Reactive Oxygen Species (ROS)</strong>."
+            "<strong>Output:</strong> <strong>Dectins signal via ITAMs</strong> to produce proinflammatory cytokines and <strong>Reactive Oxygen Species (ROS)</strong>."
           ]
         },
        {
           id: "rigi",
           name: "Uncapped 5'-ppp dsRNA (RNA Viruses)",
-          shortMeta: "Cytosol • RIG-I (RLR)",
+          shortMeta: "Cytosol • <strong>RIG-I</strong> (RLR)",
           compartment: "Cytosol",
           receptor: "RIG-I (RLR)",
           adaptor: "CARDs",
@@ -1494,7 +1484,7 @@
             "Antiviral Response"
           ],
           notes: [
-            "<strong>Self vs. Viral RNA:</strong> Host nuclear RNA has a 5'-triphosphate group capped with <strong>7-methylguanosine</strong>. RNA viruses replicating in the cytoplasm lack this cap.",
+            "<strong>Self vs. Viral RNA:</strong> Host nuclear RNA has a 5'-triphosphate group capped with 7-methylguanosine. RNA viruses replicating in the cytoplasm lack this cap.",
             "<strong>Signaling Domain:</strong> RIG-I signals via <strong>CARDs</strong> (Caspase Recruitment Domains), which are functionally similar to the death domain of MyD88 and interact with other CARDs.",
             "<strong>Viral Evasion:</strong> Poliovirus and Hepatitis A attach a viral protein as a cap mimic to avoid RIG-I activation."
           ]
@@ -1502,7 +1492,7 @@
         {
           id: "cgas",
           name: "Cytosolic DNA / Cyclic Dinucleotides",
-          shortMeta: "Cytosol / ER • cGAS → STING",
+          shortMeta: "Cytosol / ER • <strong>cGAS → STING</strong>",
           compartment: "Cytosol / ER",
           receptor: "cGAS → STING",
           adaptor: "cGAMP → STING → TBK1",
@@ -1519,14 +1509,14 @@
           ],
           notes: [
             "<strong>Compartmentalization:</strong> Eukaryotic DNA should be restricted to the nucleus; cytosolic DNA signals infection.",
-            "<strong>Second Messenger:</strong> cGAS produces <strong>cGAMP</strong> (cyclic GMP-AMP), which binds <strong>STING</strong> on the ER, causing conformational change, recruitment of <strong>TBK1</strong>, and phosphorylation of <strong>IRF3</strong>.",
+            "<strong>Second Messenger:</strong> cGAS produces <strong>cGAMP</strong> (cyclic GMP-AMP), which binds <strong>STING</strong> on the ER, causing conformational change, recruitment of TBK1, and phosphorylation of <strong>IRF3</strong>.",
             "<strong>Direct Activation:</strong> Microbes can also release cyclic dinucleotides that directly activate STING, bypassing cGAS."
           ]
         },
         {
           id: "nod",
           name: "Bacterial Peptidoglycans",
-          shortMeta: "Cytosol • NOD1 / NOD2 (NLRs)",
+          shortMeta: "Cytosol • <strong>NOD1 / NOD2</strong> (NLRs)",
           compartment: "Cytosol",
           receptor: "NOD1 / NOD2 (NLRs)",
           adaptor: "LRRs + CARDs",
@@ -1828,7 +1818,7 @@
 
           pathwayNotesEl.innerHTML = `<strong>Key Mechanisms:</strong><ul>${p.notes.map((n) => `<li>${n}</li>`).join("")}</ul>`;
         } else {
-          stageSubtitleEl.textContent = "Identify the compartment, receptor, adaptor/domain, and output";
+          stageSubtitleEl.textContent = "Identify the compartment, receptor, and adaptor/domain";
           stageCompPillEl.style.display = "none";
           studyModePanel.style.display = "none";
           challengeModePanel.style.display = "block";
@@ -1841,7 +1831,7 @@
       }
 
       function shuffleChallengeDropdowns() {
-        ["qCompartment", "qReceptor", "qAdaptor", "qOutput"].forEach((id) => {
+        ["qCompartment", "qReceptor", "qAdaptor"].forEach((id) => {
           const select = document.getElementById(id);
           const placeholder = select.options[0];
           const items = Array.from(select.options).slice(1);
@@ -1892,11 +1882,10 @@
         const c = document.getElementById("qCompartment").value;
         const r = document.getElementById("qReceptor").value;
         const a = document.getElementById("qAdaptor").value;
-        const o = document.getElementById("qOutput").value;
 
-        if (!c || !r || !a || !o) {
+        if (!c || !r || !a) {
           challengeFeedback.className = "feedback-banner show error";
-          challengeFeedback.textContent = "Please complete all 4 dropdowns before checking your answer.";
+          challengeFeedback.textContent = "Please complete all 3 dropdowns before checking your answer.";
           return;
         }
 
@@ -1905,7 +1894,6 @@
         if (c !== p.compartment) wrongs.push(`Compartment (expected: ${p.compartment})`);
         if (r !== p.receptor) wrongs.push(`Receptor (expected: ${p.receptor})`);
         if (a !== p.adaptor) wrongs.push(`Adaptor/Domain (expected: ${p.adaptor})`);
-        if (o !== p.output) wrongs.push(`Output (expected: ${p.output})`);
 
         if (wrongs.length === 0) {
           challengeScore++;
@@ -2051,7 +2039,7 @@
 
    const genoPhenotypes = {
      wt: "<strong>Wild Type:</strong> All surface, endosomal, and cytosolic PRRs (TLRs, CLRs, RLRs, cGAS–STING) and downstream adaptors (MyD88, TRIF, Syk/CARD9) are intact, generating normal proinflammatory cytokines and Type I Interferons.",
-     myd88: "<strong>MyD88 Loss-of-Function:</strong> Abolishes signaling from almost all TLRs (except TLR3 and the endosomal TLR4–TRIF arm) as well as IL-1R/IL-18R. Causes life-threatening, recurrent <strong>pyogenic bacterial infections</strong> (e.g., <em>S. pneumoniae</em>, <em>S. aureus</em>, <em>P. aeruginosa</em>) with blunted fever/acute-phase responses, while antiviral and antifungal immunity remain largely intact.",
+     myd88: "<strong>MyD88 Loss-of-Function:</strong> Abolishes signaling from almost all TLRs (except TLR3 and the endosomal TLR4–TRIF arm) as well as IL-1R/IL-18R. Causes life-threatening, recurrent <strong>bacterial infections</strong> (e.g., <em>S. pneumoniae</em>, <em>S. aureus</em>, <em>P. aeruginosa</em>) with blunted fever/acute-phase responses, while antiviral and antifungal immunity remain largely intact.",
      tlr4: "<strong>TLR4 Loss-of-Function:</strong> Abolishes recognition of bacterial lipopolysaccharide (LPS) via TLR4/MD-2, causing endotoxin hyporesponsiveness and selective susceptibility to severe <strong>Gram-negative bacterial infections</strong> (e.g., <em>E. coli</em>, <em>Neisseria</em>).",
      dectin1: "<strong>Dectin-1 Loss-of-Function:</strong> Impairs recognition of fungal &beta;-glucans and hemi-ITAM &rarr; Syk &rarr; CARD9 signaling, reducing phagocytosis, ROS, and proinflammatory cytokine production and increasing susceptibility to <strong>mucocutaneous fungal infections</strong> (e.g., chronic <em>Candida albicans</em> candidiasis).",
      tlr3: "<strong>TLR3 Loss-of-Function:</strong> Abolishes endosomal sensing of viral double-stranded RNA (dsRNA) via TRIF &rarr; IRF3, impairing Type I Interferon production and causing selective susceptibility to viral infections (classically <strong>Herpes simplex encephalitis [HSE]</strong> and impaired dsRNA virus control).",
@@ -2301,7 +2289,7 @@
      },
      {
        title: "Step 2: Tight Binding (Chemokines & ICAM-1)",
-       desc: "<strong>Chemokines</strong> presented on the endothelium bind rolling <strong>neutrophils</strong> and trigger conformational activation of leukocyte integrins (<strong>LFA-1 / &alpha;L&beta;2</strong>), which bind strongly to <strong>ICAM-1</strong> on endothelial cells to arrest the neutrophils.",
+       desc: "<strong>Chemokines</strong> presented on the endothelium bind rolling <strong>neutrophils</strong> and trigger conformational activation of leukocyte integrins (LFA-1 / &alpha;L&beta;2), which bind strongly to <strong>ICAM-1</strong> on endothelial cells to arrest the neutrophils.",
        signs: ["heat", "redness"],
        signExplain: "Vasodilation continues to drive <strong>Heat (calor)</strong> and <strong>Redness (rubor)</strong> while neutrophils arrest along the vessel wall prior to extravasation."
      },
