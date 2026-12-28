@@ -904,14 +904,17 @@
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">
         <span class="tab-num">1</span> PRR Pathway Explorer &amp; Builder
       </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-nfkb">
+        <span class="tab-num">2</span> NF-&kappa;B Pathway &amp; Knockout Lab
+      </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">
-        <span class="tab-num">2</span> Two-Signal Inflammasome Lab
+        <span class="tab-num">3</span> Two-Signal Inflammasome Lab
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">
-        <span class="tab-num">3</span> Knockout &amp; Clinical Simulator
+        <span class="tab-num">4</span> Knockout &amp; Clinical Simulator
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">
-        <span class="tab-num">4</span> PAMPs, DAMPs &amp; Inflammation
+        <span class="tab-num">5</span> PAMPs, DAMPs &amp; Inflammation
       </button>
     </div>
   </nav>
@@ -1081,6 +1084,113 @@
       </div>
     </section>
 
+<!-- ====================================================================
+         NEW TAB: NF-KB PATHWAY & KNOCKOUT SIMULATOR
+         ==================================================================== -->
+    <section id="tab-nfkb" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Canonical TLR &rarr; MyD88 &rarr; NF-&kappa;B Pathway &amp; Knockout Simulator</h2>
+            <p class="card-desc">Trace the ubiquitin- and kinase-dependent release of NF-&kappa;B (p50/p65) from cytoplasmic I&kappa;B, and test mutations in MyD88, IKK, and I&kappa;B.</p>
+          </div>
+          <span id="nfkbStatusPill" class="pill pill-teal">Wild-Type &bull; Pathway Active</span>
+        </div>
+
+        <!-- Controls: Stimulus Toggle, Step Focus, and Genotype Knockout Selector -->
+        <div class="ko-controls">
+          <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+              <div>
+                <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">1. Upstream TLR Ligand</div>
+                <div style="font-size:0.82rem; color:var(--navy-800); margin-top:0.2rem;">e.g., LPS (LBP &rarr; CD14 &rarr; TLR4/MD-2)</div>
+              </div>
+              <label class="toggle-switch" aria-label="Toggle TLR Ligand">
+                <input type="checkbox" id="nfkbStimulusToggle" checked />
+                <span class="toggle-slider teal"></span>
+              </label>
+            </div>
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600); margin-top:0.85rem;">2. Highlight Cascade Stage</div>
+            <div id="nfkbStepBtns" class="choice-grid">
+              <button class="choice-btn active" data-nfkb-step="all" type="button">Full Pathway</button>
+              <button class="choice-btn" data-nfkb-step="1" type="button">1. TLR &amp; TIR</button>
+              <button class="choice-btn" data-nfkb-step="2" type="button">2. MyD88 &amp; IRAK1/4</button>
+              <button class="choice-btn" data-nfkb-step="3" type="button">3. TRAF6 &amp; TAK1</button>
+              <button class="choice-btn" data-nfkb-step="4" type="button">4. IKK &amp; I&kappa;B</button>
+              <button class="choice-btn" data-nfkb-step="5" type="button">5. Nucleus &amp; TNF&alpha;</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-subtle); padding:0.9rem; border-radius:var(--radius-md);">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--slate-600);">3. Knockout / Mutation Simulator</div>
+            <p style="font-size:0.8rem; color:var(--slate-600); margin-top:0.2rem;">Select a genetic perturbation to see where NF-&kappa;B signaling arrests or becomes constitutively active:</p>
+            <div id="nfkbGenoBtns" class="choice-grid">
+              <button class="choice-btn active" data-nfkb-geno="wt" type="button">Wild Type (Intact)</button>
+              <button class="choice-btn" data-nfkb-geno="myd88" type="button">MyD88 Mutation</button>
+              <button class="choice-btn" data-nfkb-geno="ikk" type="button">IKK Mutation</button>
+              <button class="choice-btn" data-nfkb-geno="ikb" type="button">I&kappa;B Knockout</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive NF-kB Cell Diagram -->
+        <div class="cell-stage">
+          <svg id="nfkbSvg" class="cell-svg" viewBox="0 0 760 415" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NF-kB Signaling Pathway Diagram">
+            <defs>
+              <marker id="nfkbArrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+              </marker>
+              <marker id="nfkbArrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+              </marker>
+              <marker id="nfkbArrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+              </marker>
+            </defs>
+            <g id="nfkbLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Step-by-Step Cascade Pills -->
+        <div id="nfkbCascadeSteps" class="cascade-steps"></div>
+
+        <!-- Live Molecular Readout Metrics -->
+        <div class="outcome-metrics">
+          <div class="metric-box">
+            <div class="metric-label">IKK Complex (IKK&alpha;/&beta;/&gamma;)</div>
+            <div id="nfkbMetricIkk" class="metric-val">Phosphorylated (Active)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">I&kappa;B Inhibitor Status</div>
+            <div id="nfkbMetricIkb" class="metric-val">Phosphorylated &amp; Degraded</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">NF-&kappa;B (p50 / p65) Location</div>
+            <div id="nfkbMetricLoc" class="metric-val">Nucleus (&kappa;B Site)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Cytokine Transcription</div>
+            <div id="nfkbMetricTx" class="metric-val">Active (TNF&alpha; &amp; Cytokines)</div>
+          </div>
+        </div>
+
+        <!-- Pathway Status & Clinical Phenotype -->
+        <div class="clinical-box">
+          <div>
+            <span class="pill pill-indigo" style="margin-bottom:0.4rem;">Molecular Mechanism &amp; Knockout Effect</span>
+            <p id="nfkbPathwayReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
+          </div>
+          <div>
+            <span class="pill pill-rose" style="margin-bottom:0.4rem;">Clinical &amp; Lecture Correlation</span>
+            <p id="nfkbClinicalReadout" style="font-size:0.88rem; color:var(--navy-800);"></p>
+          </div>
+        </div>
+
+        <!-- Lecture Mechanism Summary -->
+        <div id="nfkbStepNotes" class="notes-box"></div>
+      </div>
+    </section>
+    
     <!-- ====================================================================
          TAB 2: TWO-SIGNAL INFLAMMASOME LAB
          ==================================================================== -->
@@ -1906,6 +2016,263 @@
         challengeScoreBadge.textContent = `Score: ${challengeScore} / ${challengeAttempts}`;
       });
 
+/* ====================================================================
+         NEW TAB LOGIC: NF-KB PATHWAY & KNOCKOUT SIMULATOR
+         ==================================================================== */
+      let nfkbStimOn = true;
+      let nfkbGeno = "wt"; // "wt" | "myd88" | "ikk" | "ikb"
+      let nfkbStepFilter = "all"; // "all" | "1" | "2" | "3" | "4" | "5"
+
+      const nfkbLayer = document.getElementById("nfkbLayer");
+      const nfkbStatusPill = document.getElementById("nfkbStatusPill");
+      const nfkbCascadeSteps = document.getElementById("nfkbCascadeSteps");
+      const nfkbMetricIkk = document.getElementById("nfkbMetricIkk");
+      const nfkbMetricIkb = document.getElementById("nfkbMetricIkb");
+      const nfkbMetricLoc = document.getElementById("nfkbMetricLoc");
+      const nfkbMetricTx = document.getElementById("nfkbMetricTx");
+      const nfkbPathwayReadout = document.getElementById("nfkbPathwayReadout");
+      const nfkbClinicalReadout = document.getElementById("nfkbClinicalReadout");
+      const nfkbStepNotes = document.getElementById("nfkbStepNotes");
+
+      const nfkbStepDetails = {
+        all: [
+          "<strong>1. Receptor Dimerization (TIR Domain):</strong> Ligand binding induces TLR dimerization (e.g., LPS bound by LBP &rarr; CD14 &rarr; TLR4/MD-2, where 5 acyl chains fit MD-2 and the 6th free acyl chain bridges a second TLR4), activating the cytoplasmic <strong>TIR domain</strong>.",
+          "<strong>2. MyD88 &amp; IRAK1/4 Recruitment:</strong> <strong>MyD88</strong> (with membrane adaptor <strong>MAL</strong>) binds the TLR TIR domain via its <strong>C-terminal TIR domain</strong>, while its <strong>N-terminal Death Domain</strong> recruits <strong>IRAK1</strong> and <strong>IRAK4</strong>.",
+          "<strong>3. Ubiquitin Scaffold &amp; TAK1:</strong> IRAK1/4 activate the E3 ubiquitin ligase <strong>TRAF6</strong> (working with E2 ligase <strong>UBC13/Uve1A</strong>), generating a <strong>polyubiquitin chain</strong> scaffold on <strong>TAB1/2</strong> and <strong>TAK1</strong>.",
+          "<strong>4. IKK Activation &amp; I&kappa;B Degradation:</strong> TAK1 associates with the IKK complex (<strong>IKK&alpha;</strong>, <strong>IKK&beta;</strong>, and regulatory <strong>IKK&gamma;/NEMO</strong>) and phosphorylates <strong>IKK&beta;</strong>. IKK&beta; phosphorylates <strong>I&kappa;B</strong>, triggering <strong>I&kappa;B degradation</strong>.",
+          "<strong>5. Nuclear Translocation:</strong> Released <strong>NF-&kappa;B (p50/p65)</strong> translocates into the nucleus, binds <strong>&kappa;B</strong> sites on DNA, and drives transcription of inflammatory cytokine genes such as <strong>TNF&alpha;</strong>."
+        ],
+        "1": [
+          "<strong>Step 1 — TLR Dimerization &amp; TIR Activation:</strong> TLRs are transmembrane receptors with an extracellular leucine-rich repeat (LRR) motif (18–25 copies) and an intracellular <strong>TIR (Toll-IL-1 receptor) domain</strong>.",
+          "<strong>LPS Example:</strong> LBP binds free LPS in blood and transfers it to CD14, which transfers LPS to TLR4/MD-2. Five acyl chains enter the MD-2 pocket while one free acyl chain binds a second TLR4 to induce dimerization and TIR activation."
+        ],
+        "2": [
+          "<strong>Step 2 — MyD88 &amp; IRAK1/4:</strong> <strong>MyD88</strong> is the main adaptor protein leading to NF-&kappa;B activation (assisted by <strong>MAL</strong>).",
+          "<strong>Dual-Domain Architecture:</strong> MyD88 interacts with the TLR through its <strong>C-terminal TIR domain</strong> and uses its <strong>N-terminal Death Domain</strong> (first identified in apoptotic cells) to recruit <strong>IRAK1</strong> and <strong>IRAK4</strong>."
+        ],
+        "3": [
+          "<strong>Step 3 — TRAF6 Polyubiquitin Scaffold &amp; TAK1:</strong> Recruitment of IRAK1 and IRAK4 activates the E3 ubiquitin ligase <strong>TRAF6</strong> alongside E2 ligase <strong>UBC13 / Uve1A</strong>.",
+          "<strong>Scaffold Formation:</strong> Polyubiquitination of <strong>TAB1/2</strong> and <strong>TAK1</strong> creates a polyubiquitin chain scaffold that activates the kinase <strong>TAK1</strong>."
+        ],
+        "4": [
+          "<strong>Step 4 — IKK Complex &amp; I&kappa;B Degradation:</strong> TAK1 associates with the IKK complex—<strong>IKK&alpha;</strong>, <strong>IKK&beta;</strong>, and <strong>IKK&gamma; (NEMO)</strong>—and phosphorylates <strong>IKK&beta;</strong>.",
+          "<strong>Releasing the Brake:</strong> NF-&kappa;B is kept inactive in the cytoplasm by <strong>I&kappa;B</strong>. Phosphorylation of I&kappa;B by IKK&beta; marks <strong>I&kappa;B for degradation</strong>."
+        ],
+        "5": [
+          "<strong>Step 5 — Nuclear Entry &amp; Cytokine Transcription:</strong> NF-&kappa;B (heterodimer of <strong>p50</strong> and <strong>p65</strong>) must be inside the nucleus to function.",
+          "<strong>Gene Output:</strong> Once I&kappa;B is degraded, NF-&kappa;B translocates into the nucleus, binds <strong>&kappa;B</strong> promoter sequences, and induces transcription of inflammatory cytokine genes—most notably <strong>TNF&alpha;</strong>."
+        ]
+      };
+
+      function nfkbBox(x, y, w, h, title, sub, state, stepNum) {
+        // state: "ok" | "broken" | "off" | "amber"
+        let fill = "#ccfbf1", stroke = "#0d9488", titleCol = "#0f766e", subCol = "#115e59", badge = "✓";
+        if (state === "broken") {
+          fill = "#ffe4e6"; stroke = "#e11d48"; titleCol = "#9f1239"; subCol = "#be123c"; badge = "✕";
+        } else if (state === "off") {
+          fill = "#f1f5f9"; stroke = "#94a3b8"; titleCol = "#475569"; subCol = "#64748b"; badge = "—";
+        } else if (state === "amber") {
+          fill = "#fef3c7"; stroke = "#d97706"; titleCol = "#92400e"; subCol = "#b45309"; badge = "★";
+        }
+
+        const dimmed = nfkbStepFilter !== "all" && nfkbStepFilter !== String(stepNum);
+        const opacity = dimmed ? "0.35" : "1";
+        const strokeW = nfkbStepFilter === String(stepNum) ? "3" : "2";
+
+        return `
+          <g opacity="${opacity}">
+            <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
+            <text x="${x + w / 2}" y="${y + (sub ? 17 : h / 2 + 4)}" text-anchor="middle" font-size="11" font-weight="800" fill="${titleCol}">${title}</text>
+            ${sub ? `<text x="${x + w / 2}" y="${y + 31}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${subCol}">${sub}</text>` : ""}
+            <circle cx="${x + w - 4}" cy="${y + 4}" r="8.5" fill="${stroke}"/>
+            <text x="${x + w - 4}" y="${y + 7.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${badge}</text>
+          </g>
+        `;
+      }
+
+      function renderNfkbTab() {
+        // Compute state of each node based on stimulus + genotype
+        const tlrState = nfkbStimOn ? "ok" : "off";
+        const myd88State = nfkbGeno === "myd88" ? "broken" : (nfkbStimOn ? "ok" : "off");
+        const traf6State = (nfkbStimOn && nfkbGeno !== "myd88") ? "ok" : "off";
+        const ikkState = nfkbGeno === "ikk" ? "broken" : ((nfkbStimOn && nfkbGeno !== "myd88") ? "ok" : "off");
+
+        // IκB behavior:
+        // - If IκB KO: broken/absent -> NF-κB enters nucleus regardless of stimulus!
+        // - If WT and stimulated: IKK phosphorylates IκB -> degraded -> NF-κB enters nucleus!
+        // - Otherwise (unstimulated WT/MyD88/IKK, or stimulated MyD88/IKK): IκB stays intact and holds NF-κB in cytoplasm!
+        const ikbAbsent = nfkbGeno === "ikb";
+        const ikbDegraded = !ikbAbsent && ikkState === "ok";
+        const nfkbNuclear = ikbAbsent || ikbDegraded;
+
+        // Top Pill & Metrics
+        if (nfkbGeno === "wt") {
+          nfkbStatusPill.className = nfkbStimOn ? "pill pill-teal" : "pill pill-slate";
+          nfkbStatusPill.textContent = nfkbStimOn ? "Wild-Type • NF-κB Active" : "Wild-Type • Resting (Unstimulated)";
+        } else if (nfkbGeno === "ikb") {
+          nfkbStatusPill.className = "pill pill-amber";
+          nfkbStatusPill.textContent = "IκB Knockout • Constitutive NF-κB";
+        } else {
+          nfkbStatusPill.className = "pill pill-rose";
+          nfkbStatusPill.textContent = `${nfkbGeno === "myd88" ? "MyD88" : "IKK"} Mutation • Pathway Blocked`;
+        }
+
+        nfkbMetricIkk.textContent = ikkState === "broken" ? "Mutated (Non-functional)" : (ikkState === "ok" ? "IKKβ Phosphorylated (Active)" : "Inactive");
+        nfkbMetricIkb.textContent = ikbAbsent ? "Knocked Out (Absent)" : (ikbDegraded ? "Phosphorylated & Degraded" : "Intact (Bound to p50/p65)");
+        nfkbMetricLoc.textContent = nfkbNuclear ? "Nucleus (Bound to κB DNA)" : "Sequestered in Cytoplasm";
+        nfkbMetricTx.textContent = nfkbNuclear ? "ON (TNFα & Cytokine Genes)" : "OFF (No Transcription)";
+
+        // Build SVG
+        let svg = `
+          <!-- Extracellular -->
+          <rect x="0" y="0" width="760" height="58" fill="#f1f5f9"/>
+          <text x="14" y="18" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">EXTRACELLULAR SPACE</text>
+
+          <!-- Plasma Membrane -->
+          <rect x="0" y="54" width="760" height="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="625" y="66" font-size="10" font-weight="700" fill="#334155">PLASMA MEMBRANE</text>
+
+          <!-- Cytoplasm -->
+          <rect x="0" y="70" width="760" height="232" fill="#ffffff"/>
+          <text x="14" y="88" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">CYTOPLASM</text>
+
+          <!-- Nucleus -->
+          <path d="M 110 415 Q 380 282 650 415 Z" fill="#eef2ff" stroke="#818cf8" stroke-width="3"/>
+          <text x="380" y="402" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3" letter-spacing="0.06em">NUCLEUS (CYTOKINE GENE TRANSCRIPTION)</text>
+        `;
+
+        // Step 1: Ligand + Dimerized TLR (TIR)
+        svg += nfkbBox(25, 12, 165, 36, nfkbStimOn ? "TLR Ligand (e.g., LPS)" : "No TLR Ligand", "LBP → CD14 → TLR4/MD-2", tlrState, 1);
+        svg += `<path d="M 107 48 L 107 72" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>`;
+        svg += nfkbBox(25, 74, 165, 42, "Dimerized TLR", "Intracellular TIR Domain", tlrState, 1);
+
+        // Arrow Step 1 -> Step 2
+        svg += `<path d="M 190 95 L 222 95" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>`;
+
+        // Step 2: MyD88 (TIR + Death Domain) + MAL -> IRAK1 & IRAK4
+        svg += nfkbBox(225, 74, 185, 42, "MyD88 (+ MAL)", "C-term TIR • N-term Death Domain", myd88State, 2);
+        svg += `<path d="M 317 116 L 317 136" stroke="${myd88State === "ok" ? "#0d9488" : "#94a3b8"}" stroke-width="2.2" marker-end="url(#nfkbArrowTeal)" class="${myd88State === "ok" ? "signal-flow" : ""}"/>`;
+        svg += nfkbBox(235, 139, 165, 38, "IRAK1 & IRAK4", "Recruited via Death Domain", myd88State === "ok" ? "ok" : "off", 2);
+
+        // Arrow Step 2 -> Step 3
+        svg += `<path d="M 400 158 L 436 158" stroke="${traf6State === "ok" ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${traf6State === "ok" ? "signal-flow" : ""}"/>`;
+
+        // Step 3: TRAF6 (E3) + UBC13/Uve1A (E2) -> Polyubiquitin Scaffold on TAB1/2 & TAK1
+        svg += nfkbBox(440, 74, 175, 42, "TRAF6 (E3) + UBC13/Uve1A", "Polyubiquitin Chain Scaffold", traf6State, 3);
+        svg += `<path d="M 527 116 L 527 136" stroke="${traf6State === "ok" ? "#0d9488" : "#94a3b8"}" stroke-width="2.2" marker-end="url(#nfkbArrowTeal)" class="${traf6State === "ok" ? "signal-flow" : ""}"/>`;
+        svg += nfkbBox(440, 139, 175, 38, "TAB1/2 & TAK1", "Poly-Ub Activated Kinase", traf6State, 3);
+
+        // Arrow Step 3 -> Step 4 (TAK1 -> IKK)
+        svg += `<path d="M 527 177 L 527 204" stroke="${ikkState === "ok" ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${ikkState === "ok" ? "signal-flow" : ""}"/>`;
+
+        // Step 4: IKK Complex (IKKα, IKKβ, IKKγ/NEMO)
+        svg += nfkbBox(435, 207, 185, 42, "IKK Complex (IKKα/β/γ)", "TAK1 Phosphorylates IKKβ", ikkState, 4);
+
+        // IκB + NF-κB (p50/p65) State Visualization
+        if (ikbAbsent) {
+          // IκB Knocked Out
+          svg += nfkbBox(225, 207, 175, 42, "IκB Knocked Out", "Cytoplasmic Inhibitor Absent", "broken", 4);
+        } else if (ikbDegraded) {
+          // IKK phosphorylates IκB -> IκB degraded!
+          svg += `<path d="M 435 228 L 403 228" stroke="#d97706" stroke-width="2.5" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>`;
+          svg += `
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "4" ? "0.35" : "1"}">
+              <rect x="225" y="207" width="175" height="42" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="312" y="224" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">P-IκB → Degraded</text>
+              <text x="312" y="238" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">NF-κB (p50/p65) Released!</text>
+            </g>
+          `;
+        } else {
+          // IκB Intact: Traps NF-κB (p50/p65) in Cytoplasm
+          svg += `
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "4" ? "0.35" : "1"}">
+              <rect x="195" y="205" width="210" height="46" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+              <text x="300" y="223" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">IκB + NF-κB (p50 / p65)</text>
+              <text x="300" y="238" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">Held Inactive in Cytoplasm</text>
+            </g>
+          `;
+        }
+
+        // Step 5: Nuclear Translocation vs Cytoplasmic Arrest
+        if (nfkbNuclear) {
+          svg += `<path d="M 325 251 L 365 322" stroke="#d97706" stroke-width="3" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>`;
+          svg += nfkbBox(245, 326, 270, 46, "NF-κB (p50 / p65) → κB DNA Site", "Transcribes TNFα & Inflammatory Cytokines", "amber", 5);
+        } else {
+          svg += `
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "5" ? "0.35" : "1"}">
+              <rect x="255" y="328" width="250" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="380" y="346" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8">No Nuclear NF-κB</text>
+              <text x="380" y="360" text-anchor="middle" font-size="9.5" font-weight="600" fill="#94a3b8">Cytokine Genes (TNFα) Silent</text>
+            </g>
+          `;
+        }
+
+        nfkbLayer.innerHTML = svg;
+
+        // Render Cascade Step Pills
+        const pills = [
+          { label: nfkbStimOn ? "TLR Dimer (TIR)" : "TLR Unstimulated", st: nfkbStimOn ? "highlight" : "" },
+          { label: "MyD88 (TIR + DD) → IRAK1/4", st: nfkbGeno === "myd88" ? "blocked" : (nfkbStimOn ? "highlight" : "") },
+          { label: "TRAF6 (E3) → Poly-Ub TAB1/2 & TAK1", st: (nfkbStimOn && nfkbGeno !== "myd88") ? "highlight" : "" },
+          { label: "IKKα/β/γ (NEMO)", st: nfkbGeno === "ikk" ? "blocked" : (ikkState === "ok" ? "highlight" : "") },
+          { label: ikbAbsent ? "IκB (Knocked Out)" : (ikbDegraded ? "IκB Phosphorylated & Degraded" : "IκB Intact (Inhibiting)"), st: ikbAbsent ? "blocked" : (ikbDegraded ? "highlight" : "") },
+          { label: nfkbNuclear ? "NF-κB (p50/p65) → Nucleus → TNFα" : "NF-κB Trapped in Cytoplasm", st: nfkbNuclear ? "output" : "blocked" }
+        ];
+
+        nfkbCascadeSteps.innerHTML = pills
+          .map((item, i) => {
+            const cls = `cascade-node ${item.st}`.trim();
+            const arrow = i < pills.length - 1 ? `<span class="cascade-arrow">&rarr;</span>` : "";
+            return `<span class="${cls}">${item.label}</span>${arrow}`;
+          })
+          .join("");
+
+        // Readouts (Strictly from Lecture PDF)
+        if (nfkbGeno === "wt") {
+          nfkbPathwayReadout.innerHTML = nfkbStimOn
+            ? "<strong>Intact Canonical Signaling:</strong> Dimerized TLR recruits <strong>MyD88</strong> (via TIR) and <strong>IRAK1/4</strong> (via Death Domain), activating <strong>TRAF6</strong> to build a polyubiquitin scaffold on <strong>TAB1/2 &amp; TAK1</strong>. TAK1 phosphorylates <strong>IKK&beta;</strong>, which phosphorylates <strong>I&kappa;B</strong> for degradation—freeing <strong>NF-&kappa;B (p50/p65)</strong> to enter the nucleus and transcribe <strong>TNF&alpha;</strong>."
+            : "<strong>Resting State:</strong> Without TLR ligand stimulation, IKK remains inactive and unphosphorylated <strong>I&kappa;B</strong> retains the <strong>NF-&kappa;B (p50/p65)</strong> dimer in the cytoplasm.";
+          nfkbClinicalReadout.innerHTML = "<strong>Normal Innate Inflammatory Response:</strong> Rapid transcription of inflammatory cytokines (such as <strong>TNF&alpha;</strong>) initiates vasodilation, endothelial adhesion molecule expression, and leukocyte recruitment to clear infection.";
+        } else if (nfkbGeno === "myd88") {
+          nfkbPathwayReadout.innerHTML = "<strong>Blocked at MyD88:</strong> Even with TLR ligand engagement, loss of functional <strong>MyD88</strong> prevents TIR-domain adaptor binding and Death-Domain recruitment of <strong>IRAK1/4</strong>. TRAF6, TAK1, and IKK remain inactive, <strong>I&kappa;B is not degraded</strong>, and NF-&kappa;B (p50/p65) stays trapped in the cytoplasm.";
+          nfkbClinicalReadout.innerHTML = "<strong>Recurrent Bacterial Infections:</strong> As noted in lecture, mutations in <strong>MyD88</strong> (and <strong>IRAK4</strong>) impair TLR-driven NF-&kappa;B inflammatory cytokine production and are associated with severe, recurrent bacterial infections.";
+        } else if (nfkbGeno === "ikk") {
+          nfkbPathwayReadout.innerHTML = "<strong>Blocked at IKK Complex:</strong> Upstream signaling from TLR &rarr; MyD88 &rarr; IRAK1/4 &rarr; TRAF6 &rarr; TAB1/2 &amp; TAK1 still occurs, but defective <strong>IKK (IKK&alpha;/IKK&beta;/IKK&gamma;)</strong> cannot phosphorylate <strong>I&kappa;B</strong>. Undegraded I&kappa;B continues to sequester <strong>NF-&kappa;B (p50/p65)</strong> in the cytoplasm.";
+          nfkbClinicalReadout.innerHTML = "<strong>Immunodeficiency &amp; Developmental Defects:</strong> As highlighted in lecture, mutations in <strong>IKK</strong> block NF-&kappa;B nuclear translocation and cause both immunodeficiency and developmental defects.";
+        } else if (nfkbGeno === "ikb") {
+          nfkbPathwayReadout.innerHTML = "<strong>Loss of Cytoplasmic Inhibition (Constitutive NF-&kappa;B):</strong> Because <strong>I&kappa;B</strong> is the cytoplasmic inhibitor that keeps <strong>NF-&kappa;B (p50/p65)</strong> in the cytoplasm, knocking out I&kappa;B removes cytoplasmic retention—allowing p50/p65 to enter the nucleus and transcribe <strong>TNF&alpha;</strong> even when upstream TLR signaling is OFF.";
+          nfkbClinicalReadout.innerHTML = "<strong>Dysregulated / Constitutive Inflammation:</strong> Without I&kappa;B to restrain NF-&kappa;B in the cytoplasm, inflammatory cytokine gene transcription is uncoupled from microbial TLR sensing. <em>(Note: Toggle TLR Ligand ON vs. OFF above to observe constitutive nuclear NF-&kappa;B.)</em>";
+        }
+
+        const notesList = nfkbStepDetails[nfkbStepFilter] || nfkbStepDetails.all;
+        nfkbStepNotes.innerHTML = `<strong>Lecture Mechanism Breakdown:</strong><ul>${notesList.map((n) => `<li>${n}</li>`).join("")}</ul>`;
+      }
+
+      document.getElementById("nfkbStimulusToggle").addEventListener("change", (e) => {
+        nfkbStimOn = e.target.checked;
+        renderNfkbTab();
+      });
+
+      document.querySelectorAll("#nfkbStepBtns .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#nfkbStepBtns .choice-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          nfkbStepFilter = btn.getAttribute("data-nfkb-step");
+          renderNfkbTab();
+        });
+      });
+
+      document.querySelectorAll("#nfkbGenoBtns .choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#nfkbGenoBtns .choice-btn").forEach((b) => {
+            b.classList.remove("active", "active-danger");
+          });
+          nfkbGeno = btn.getAttribute("data-nfkb-geno");
+          btn.classList.add(nfkbGeno === "wt" ? "active" : "active-danger");
+          renderNfkbTab();
+        });
+      });
+      
       /* ====================================================================
          TAB 2 LOGIC: TWO-SIGNAL INFLAMMASOME LAB
          ==================================================================== */
@@ -2677,6 +3044,7 @@
          INITIALIZE ALL TABS ON LOAD
          ==================================================================== */
       renderTab1();
+      renderNfkbTab();
       renderInflammasome();
       renderKnockout();
       renderSorterCard();
