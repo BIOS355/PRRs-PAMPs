@@ -125,18 +125,55 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .tab-nav {
+    .tab-nav-inner {
       max-width: 1240px;
       margin: 0 auto;
       display: flex;
-      overflow-x: auto;
+      align-items: center;
       gap: 0.35rem;
-      padding: 0.5rem 1rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .tab-nav {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      gap: 0.35rem;
       scrollbar-width: none;
     }
 
     .tab-nav::-webkit-scrollbar {
       display: none;
+    }
+
+    .tab-scroll-btn {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: var(--bg-subtle);
+      color: var(--navy-900);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .tab-scroll-btn:hover:not(:disabled) {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .tab-scroll-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
     }
 
     .tab-btn {
@@ -872,51 +909,8 @@
     }
 
     /* ==========================================================================
-       TAB 6: QUIZZES & FLASHCARDS
+       TAB 6: PRACTICE QUIZ
        ========================================================================== */
-    .study-flashcard {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 2px solid var(--border-med);
-      border-radius: var(--radius-lg);
-      padding: 2rem 1.5rem;
-      min-height: 220px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      cursor: pointer;
-      transition: var(--transition);
-      margin: 1rem 0;
-      user-select: none;
-    }
-
-    .study-flashcard:hover {
-      border-color: var(--teal-600);
-      box-shadow: var(--shadow-md);
-    }
-
-    .study-flashcard.flipped {
-      background: linear-gradient(180deg, var(--teal-50) 0%, #ffffff 100%);
-      border-color: var(--teal-600);
-    }
-
-    .fc-prompt {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--navy-900);
-      max-width: 680px;
-      line-height: 1.45;
-    }
-
-    .fc-answer {
-      font-size: 1.02rem;
-      font-weight: 600;
-      color: var(--navy-800);
-      max-width: 700px;
-      line-height: 1.55;
-    }
-
     .quiz-options-list {
       display: flex;
       flex-direction: column;
@@ -1017,25 +1011,29 @@
        TAB NAVIGATION
        ====================================================================== -->
   <nav class="tab-nav-wrap" aria-label="Workbench Modes">
-    <div class="tab-nav" role="tablist">
-      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">
-        <span class="tab-num">1</span> PRR Pathway Explorer &amp; Builder
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-nfkb">
-        <span class="tab-num">2</span> NF-&kappa;B Pathway &amp; Knockout Lab
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">
-        <span class="tab-num">3</span> Two-Signal Inflammasome Lab
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">
-        <span class="tab-num">4</span> Knockout &amp; Clinical Simulator
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">
-        <span class="tab-num">5</span> PAMPs, DAMPs &amp; Inflammation
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-review">
-        <span class="tab-num">6</span> Quizzes &amp; Flashcards
-      </button>
+    <div class="tab-nav-inner">
+      <button type="button" class="tab-scroll-btn" id="btnTabScrollLeft" aria-label="Scroll tabs left" title="Scroll tabs left">&#9664;</button>
+      <div class="tab-nav" id="tabNav" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab1">
+          <span class="tab-num">1</span> PRR Pathway Explorer &amp; Builder
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-nfkb">
+          <span class="tab-num">2</span> NF-&kappa;B Pathway &amp; Knockout Lab
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab2">
+          <span class="tab-num">3</span> Two-Signal Inflammasome Lab
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab3">
+          <span class="tab-num">4</span> Knockout &amp; Clinical Simulator
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab4">
+          <span class="tab-num">5</span> PAMPs, DAMPs &amp; Inflammation
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-review">
+          <span class="tab-num">6</span> Practice Quiz
+        </button>
+      </div>
+      <button type="button" class="tab-scroll-btn" id="btnTabScrollRight" aria-label="Scroll tabs right" title="Scroll tabs right">&#9654;</button>
     </div>
   </nav>
 
@@ -1591,79 +1589,19 @@
     </section>
 
     <!-- ====================================================================
-         TAB 6: QUIZZES & FLASHCARDS (STRICTLY FROM TABS 1–5)
+         TAB 6: PRACTICE QUIZ (STRICTLY FROM TABS 1–5)
          ==================================================================== -->
     <section id="tab-review" class="tab-panel">
-      <!-- Top Mode & Topic Filter Header -->
-      <div class="card" style="margin-bottom: 1.25rem;">
-        <div class="card-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+      <div class="card">
+        <div class="card-header">
           <div>
-            <h2 class="card-title">Self-Assessment: Flashcards &amp; Practice Quiz</h2>
-            <p class="card-desc">Test your mastery of PRR compartments, NF-&kappa;B signaling, the two-signal inflammasome, knockout phenotypes, and inflammation.</p>
+            <h2 class="card-title">Comprehensive Practice Quiz</h2>
+            <p class="card-desc">Test your understanding across PRR pathways, NF-&kappa;B signaling, the two-signal inflammasome, knockout phenotypes, and inflammation.</p>
           </div>
-          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-            <select id="reviewTopicFilter" aria-label="Filter by Topic" style="padding:0.48rem 0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border-med); font-size:0.84rem; font-weight:600; color:var(--navy-900); background:#ffffff;">
-              <option value="all">All Topics (Tabs 1&ndash;5)</option>
-              <option value="prr">1. PRR Compartments &amp; Ligands</option>
-              <option value="nfkb">2. NF-&kappa;B Pathway &amp; Mutations</option>
-              <option value="inflammasome">3. Two-Signal Inflammasome</option>
-              <option value="knockouts">4. Knockouts &amp; Clinical Phenotypes</option>
-              <option value="inflammation">5. PAMPs, DAMPs &amp; Inflammation</option>
-            </select>
-            <div class="segmented" role="group" aria-label="Review Mode">
-              <button id="btnModeFlashcards" class="active" type="button">Flashcards (18)</button>
-              <button id="btnModeQuiz" type="button">Practice Quiz (15)</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- FLASHCARDS PANEL -->
-      <div id="flashcardsPanel" class="card">
-        <div class="card-header">
-          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-            <span id="fcCounterPill" class="pill pill-slate">Card 1 of 18</span>
-            <span id="fcTopicPill" class="pill pill-indigo">PRR Compartments &amp; Ligands</span>
-            <span id="fcMasteredPill" class="pill pill-teal">Mastered: 0 / 18</span>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button id="btnFcReviewOnly" class="btn btn-sm" type="button">Study Unmastered Only: OFF</button>
-            <button id="btnFcShuffle" class="btn btn-sm" type="button">Shuffle Deck</button>
-            <button id="btnFcResetMastery" class="btn btn-sm" type="button">Reset Progress</button>
-          </div>
-        </div>
-
-        <!-- Clickable Flip Card -->
-        <div id="studyFlashcard" class="study-flashcard" tabindex="0" role="button" aria-label="Click to flip flashcard">
-          <span id="fcSideBadge" class="pill pill-slate" style="margin-bottom:0.85rem;">PROMPT &bull; Click Card to Flip</span>
-          <div id="fcText" class="fc-prompt"></div>
-          <div id="fcSubHint" style="font-size:0.8rem; color:var(--slate-500); margin-top:0.85rem;">Click anywhere on the card (or press Space) to reveal the answer</div>
-        </div>
-
-        <!-- Navigation & Self-Rating Controls -->
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;">
-          <div style="display:flex; gap:0.5rem;">
-            <button id="btnFcPrev" class="btn btn-sm" type="button">&larr; Previous</button>
-            <button id="btnFcFlip" class="btn btn-sm btn-navy" type="button">Flip Card</button>
-            <button id="btnFcNext" class="btn btn-sm" type="button">Next &rarr;</button>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button id="btnFcNeedsReview" class="btn btn-sm" type="button" style="border-color:var(--amber-600); color:var(--amber-700);">Still Learning</button>
-            <button id="btnFcMastered" class="btn btn-sm btn-primary" type="button">&#10003; Mark Mastered</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- PRACTICE QUIZ PANEL -->
-      <div id="quizPanel" class="card" style="display:none;">
-        <div class="card-header">
           <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <span id="qzProgressPill" class="pill pill-slate">Question 1 of 15</span>
-            <span id="qzTopicPill" class="pill pill-indigo">PRR Compartments &amp; Ligands</span>
             <span id="qzScorePill" class="pill pill-teal">Score: 0 / 0</span>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button id="btnQzRestart" class="btn btn-sm" type="button">Restart &amp; Shuffle Quiz</button>
+            <button id="btnQzRestart" class="btn btn-sm" type="button">Restart &amp; Shuffle</button>
           </div>
         </div>
 
@@ -1703,10 +1641,39 @@
       "use strict";
 
       /* ====================================================================
-         GLOBAL TAB SWITCHING
+         GLOBAL TAB SWITCHING & MOUSE-FRIENDLY TAB BAR SCROLLING
          ==================================================================== */
       const tabButtons = document.querySelectorAll(".tab-btn");
       const tabPanels = document.querySelectorAll(".tab-panel");
+      const tabNavEl = document.getElementById("tabNav");
+      const btnTabScrollLeft = document.getElementById("btnTabScrollLeft");
+      const btnTabScrollRight = document.getElementById("btnTabScrollRight");
+
+      function updateTabScrollButtons() {
+        if (!tabNavEl || !btnTabScrollLeft || !btnTabScrollRight) return;
+        const maxScroll = tabNavEl.scrollWidth - tabNavEl.clientWidth;
+        btnTabScrollLeft.disabled = tabNavEl.scrollLeft <= 2;
+        btnTabScrollRight.disabled = maxScroll <= 2 || tabNavEl.scrollLeft >= maxScroll - 2;
+      }
+
+      if (tabNavEl && btnTabScrollLeft && btnTabScrollRight) {
+        btnTabScrollLeft.addEventListener("click", () => {
+          tabNavEl.scrollBy({ left: -260, behavior: "smooth" });
+        });
+        btnTabScrollRight.addEventListener("click", () => {
+          tabNavEl.scrollBy({ left: 260, behavior: "smooth" });
+        });
+        // Allow vertical mouse wheel over the tab bar to scroll horizontally
+        tabNavEl.addEventListener("wheel", (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            tabNavEl.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+        tabNavEl.addEventListener("scroll", updateTabScrollButtons);
+        window.addEventListener("resize", updateTabScrollButtons);
+        updateTabScrollButtons();
+      }
 
       tabButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1719,6 +1686,7 @@
           btn.classList.add("active");
           btn.setAttribute("aria-selected", "true");
           document.getElementById(targetId).classList.add("active");
+          btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
         });
       });
 
@@ -3302,140 +3270,11 @@
       });
 
       /* ====================================================================
-         TAB 6 LOGIC: QUIZZES & FLASHCARDS (CONTENT STRICTLY FROM TABS 1–5)
+         TAB 6 LOGIC: PRACTICE QUIZ (CONTENT STRICTLY FROM TABS 1–5)
          ==================================================================== */
-      const topicLabels = {
-        prr: "1. PRR Compartments & Ligands",
-        nfkb: "2. NF-κB Pathway & Mutations",
-        inflammasome: "3. Two-Signal Inflammasome",
-        knockouts: "4. Knockouts & Clinical Phenotypes",
-        inflammation: "5. PAMPs, DAMPs & Inflammation"
-      };
-
-      const reviewFlashcards = [
-        // Tab 1: PRR Compartments & Ligands
-        {
-          id: "fc1",
-          topic: "prr",
-          front: "How do LBP and CD14 assist TLR4/MD-2 in recognizing Gram-negative bacterial LPS?",
-          back: "LBP (LPS-binding protein) binds free LPS in the blood and transfers it to CD14, which colocalizes with TLR4 and transfers LPS to the TLR4/MD-2 complex on the plasma membrane."
-        },
-        {
-          id: "fc2",
-          topic: "prr",
-          front: "Where is TLR3 located, which adaptor does it use, and what is its nuclear output?",
-          back: "TLR3 resides in the endosome to detect viral double-stranded RNA (dsRNA). It signals exclusively via TRIF (independent of MyD88) to phosphorylate IRF3, driving Type I Interferons (IFNα and IFNβ)."
-        },
-        {
-          id: "fc3",
-          topic: "prr",
-          front: "Compare how Dectin-1 and Dectin-2 recognize fungi and initiate signaling.",
-          back: "Dectin-1 recognizes fungal β-glucans and contains a hemi-ITAM (requiring receptor coupling). Dectin-2 recognizes fungal α-mannans and lacks an ITAM, so it uses an ITAM-bearing co-receptor (FcRγ). Both signal via ITAMs to drive phagocytosis, cytokines, and ROS."
-        },
-        {
-          id: "fc4",
-          topic: "prr",
-          front: "How does cytosolic RIG-I distinguish viral RNA from host RNA, and how do Poliovirus and Hepatitis A evade it?",
-          back: "Host nuclear RNA has a 5'-triphosphate group capped with 7-methylguanosine, whereas cytosolic viral dsRNA is uncapped (5'-ppp). Poliovirus and Hepatitis A attach a viral protein as a cap mimic to evade RIG-I."
-        },
-        {
-          id: "fc5",
-          topic: "prr",
-          front: "Outline the cGAS → STING pathway and how bacteria can trigger STING directly.",
-          back: "Cytosolic DNA activates cGAS to synthesize the second messenger cGAMP (cyclic GMP-AMP), which binds STING on the ER membrane → TBK1 → IRF3 phosphorylation → Type I Interferons. Bacteria can also release cyclic dinucleotides that directly activate STING, bypassing cGAS."
-        },
-        {
-          id: "fc6",
-          topic: "prr",
-          front: "What ligand do cytosolic NOD1 and NOD2 recognize, what domains do they have, and what transcription factor do they activate?",
-          back: "NOD1 and NOD2 (NLRs) recognize bacterial peptidoglycans in the cytosol, contain leucine-rich repeats (LRRs) plus CARDs, and activate NF-κB."
-        },
-
-        // Tab 2: NF-κB Pathway & Mutations
-        {
-          id: "fc7",
-          topic: "nfkb",
-          front: "What are the two functional domains of MyD88 and their roles in canonical TLR signaling?",
-          back: "MyD88 binds the intracellular TIR domain of dimerized TLRs via its C-terminal TIR domain, and uses its N-terminal Death Domain to initiate downstream signaling toward IKK activation."
-        },
-        {
-          id: "fc8",
-          topic: "nfkb",
-          front: "How do IKK and IκB regulate NF-κB activation?",
-          back: "In resting cells, unphosphorylated IκB sequesters NF-κB in the cytoplasm. Upstream signaling phosphorylates and activates the IKK complex (IKKα, IKKβ, IKKγ/NEMO), which phosphorylates IκB—marking IκB for degradation and freeing NF-κB to enter the nucleus and transcribe TNFα."
-        },
-        {
-          id: "fc9",
-          topic: "nfkb",
-          front: "Contrast the molecular and clinical consequences of a MyD88 mutation vs. an IKK mutation.",
-          back: "A MyD88 mutation blocks adaptor recruitment to the TLR TIR domain (causing recurrent bacterial infections). An IKK mutation leaves MyD88 intact but prevents IκB phosphorylation and degradation (causing immunodeficiency and developmental defects). Both trap NF-κB in the cytoplasm."
-        },
-        {
-          id: "fc10",
-          topic: "nfkb",
-          front: "What happens to NF-κB localization and TNFα transcription in an IκB knockout cell?",
-          back: "Without the cytoplasmic inhibitor IκB, NF-κB is no longer held in the cytoplasm—it constitutively translocates into the nucleus and drives TNFα transcription even without upstream TLR stimulation."
-        },
-
-        // Tab 3: Two-Signal Inflammasome
-        {
-          id: "fc11",
-          topic: "inflammasome",
-          front: "Why does the NLRP3 inflammasome require two signals, and what does each signal accomplish?",
-          back: "Signal 1 (Priming via TLR → NF-κB) transcribes inactive pro-IL-1β and pro-IL-18. Signal 2 (Activation via cellular stress: ↓ intracellular K⁺ and ↑ ROS) triggers NLRP3 oligomerization and Caspase-1 activation."
-        },
-        {
-          id: "fc12",
-          topic: "inflammasome",
-          front: "What are the three substrates cleaved by active Caspase-1, and what is pyroptosis?",
-          back: "Caspase-1 cleaves pro-IL-1β, pro-IL-18, and Gasdermin D. Cleaved Gasdermin D forms plasma membrane pores that cause pyroptosis ('fiery death'), releasing mature IL-1β, IL-18, and DAMPs while exposing hidden intracellular pathogens."
-        },
-        {
-          id: "fc13",
-          topic: "inflammasome",
-          front: "What happens if a sentinel cell receives Signal 2 (K⁺ efflux & ROS) WITHOUT Signal 1 (TLR priming)?",
-          back: "NLRP3 assembles, Caspase-1 activates, and Gasdermin D forms membrane pores (unprimed pyroptosis), but no mature IL-1β or IL-18 are released because pro-IL-1β and pro-IL-18 were never synthesized."
-        },
-
-        // Tab 4: Knockouts & Clinical Phenotypes
-        {
-          id: "fc14",
-          topic: "knockouts",
-          front: "When challenged with E. coli (LPS), how does a MyD88 mutation differ from a TLR4 mutation?",
-          back: "A TLR4 mutation shuts down both downstream arms of LPS sensing. A MyD88 mutation blocks only the MyD88 → NF-κB proinflammatory cytokine arm, leaving the endosomal TLR4 → TRIF → TBK1 → IRF3 Type I Interferon arm intact."
-        },
-        {
-          id: "fc15",
-          topic: "knockouts",
-          front: "Why does a CARD9 knockout cause a broader antifungal defect than a single Dectin-1 or Dectin-2 mutation?",
-          back: "Dectin-1 (β-glucans) and Dectin-2/FcRγ (α-mannans) can partially compensate for each other when one is mutated, but both converge on the shared Syk → CARD9/Bcl-10/MALT1 hub. CARD9 KO blocks both pathways."
-        },
-
-        // Tab 5: PAMPs, DAMPs & Inflammation
-        {
-          id: "fc16",
-          topic: "inflammation",
-          front: "According to Polly Matzinger's Danger Theory (1994), how do DAMPs differ from PAMPs?",
-          back: "PAMPs are microbial molecules present during infection (e.g., LPS, viral dsRNA, β-glucans, peptidoglycan). DAMPs are endogenous intracellular molecules (e.g., extracellular ATP, extracellular histones, sterile/radiation/drug injury debris) that trigger inflammation in the absence of infection."
-        },
-        {
-          id: "fc17",
-          topic: "inflammation",
-          front: "List the 4 steps of neutrophil extravasation in order, including the key adhesion molecules.",
-          back: "1) Vasodilation & Neutrophil Rolling (endothelial E-selectin weakly tethers neutrophils); 2) Tight Binding (chemokines activate leukocyte LFA-1 / αLβ2 integrin to bind endothelial ICAM-1); 3) Diapedesis (neutrophils squeeze across endothelial junctions & basement membrane along a chemokine gradient); 4) Vascular permeability & edema."
-        },
-        {
-          id: "fc18",
-          topic: "inflammation",
-          front: "Name the 5 cardinal signs of inflammation and which vascular events produce them.",
-          back: "Heat (calor) and Redness (rubor) arise early from vasodilation and increased local blood flow; Swelling (tumor), Pain (dolor), and Loss of function arise when endothelial junctions widen and plasma fluid leaks into tissue (edema)."
-        }
-      ];
-
       const reviewQuizBank = [
         {
           id: "q1",
-          topic: "prr",
           question: "Which sequence accurately describes how free lipopolysaccharide (LPS) in the bloodstream is delivered to its plasma membrane signaling receptor?",
           options: [
             "LBP binds free LPS → transfers it to CD14 → CD14 transfers LPS to TLR4/MD-2",
@@ -3448,7 +3287,6 @@
         },
         {
           id: "q2",
-          topic: "prr",
           question: "A viral RNA genome replicating in the host cytosol is detected by RIG-I rather than ignored as host mRNA because the viral RNA:",
           options: [
             "Possesses an uncapped 5'-triphosphate group (lacking the host 7-methylguanosine cap)",
@@ -3461,7 +3299,6 @@
         },
         {
           id: "q3",
-          topic: "prr",
           question: "How do Poliovirus and Hepatitis A virus evade detection by cytosolic RIG-I?",
           options: [
             "They attach a viral protein to their RNA as a 7-methylguanosine cap mimic",
@@ -3474,7 +3311,6 @@
         },
         {
           id: "q4",
-          topic: "prr",
           question: "Which pairing of fungal cell-wall ligand, C-type lectin receptor (CLR), and signaling motif is correct?",
           options: [
             "β-glucans → Dectin-1 (hemi-ITAM); α-mannans → Dectin-2 (uses ITAM-bearing co-receptor)",
@@ -3487,7 +3323,6 @@
         },
         {
           id: "q5",
-          topic: "prr",
           question: "During cytosolic DNA sensing, what is the direct enzymatic product of cGAS that binds and activates STING on the endoplasmic reticulum?",
           options: [
             "The cyclic dinucleotide second messenger cGAMP",
@@ -3500,7 +3335,6 @@
         },
         {
           id: "q6",
-          topic: "nfkb",
           question: "In the canonical TLR → MyD88 → NF-κB pathway, what is the direct consequence of IKK activation?",
           options: [
             "Activated IKK phosphorylates IκB, triggering IκB degradation and releasing NF-κB into the nucleus",
@@ -3513,7 +3347,6 @@
         },
         {
           id: "q7",
-          topic: "nfkb",
           question: "A patient has a loss-of-function mutation in IKK. Following TLR4 stimulation with LPS, which molecular event still occurs normally before the pathway arrests?",
           options: [
             "TLR dimerization and MyD88 recruitment via its TIR domain",
@@ -3526,7 +3359,6 @@
         },
         {
           id: "q8",
-          topic: "nfkb",
           question: "In an experimental IκB knockout cell line, where is NF-κB located when upstream TLR stimulation is completely OFF?",
           options: [
             "In the nucleus, constitutively transcribing TNFα and inflammatory cytokine genes",
@@ -3539,7 +3371,6 @@
         },
         {
           id: "q9",
-          topic: "inflammasome",
           question: "Why does the NLRP3 inflammasome fail to release mature IL-1β when a macrophage receives Signal 2 (K⁺ efflux and ROS) without Signal 1?",
           options: [
             "Signal 1 (TLR → NF-κB) is required to transcribe inactive pro-IL-1β and pro-IL-18 first",
@@ -3552,7 +3383,6 @@
         },
         {
           id: "q10",
-          topic: "inflammasome",
           question: "Which statement accurately describes how NLRP3 senses danger during Signal 2?",
           options: [
             "NLRP3 does not directly bind microbial molecules; it responds to cellular stress signals such as reduced intracellular K⁺ and increased ROS",
@@ -3565,7 +3395,6 @@
         },
         {
           id: "q11",
-          topic: "knockouts",
           question: "Macrophages from a MyD88-mutant patient are stimulated with E. coli (LPS). Which signaling outcome is observed?",
           options: [
             "NF-κB inflammatory cytokine induction is blocked, while the endosomal TLR4 → TRIF → IRF3 Type I Interferon arm remains intact",
@@ -3578,7 +3407,6 @@
         },
         {
           id: "q12",
-          topic: "knockouts",
           question: "Which genetic defect causes severe susceptibility to invasive and chronic mucocutaneous Candida albicans infections by simultaneously abolishing BOTH Dectin-1 and Dectin-2 signaling?",
           options: [
             "CARD9 knockout (loss of the shared CARD9/Bcl-10/MALT1 signaling hub)",
@@ -3591,7 +3419,6 @@
         },
         {
           id: "q13",
-          topic: "knockouts",
           question: "A patient with a loss-of-function mutation in cGAS is infected with Herpes simplex virus 1 (HSV-1, a dsDNA virus). Which step fails?",
           options: [
             "Synthesis of 2'3'-cGAMP in response to cytosolic viral dsDNA, preventing STING → TBK1 → IRF3 activation",
@@ -3604,7 +3431,6 @@
         },
         {
           id: "q14",
-          topic: "inflammation",
           question: "Which molecule is an endogenous DAMP capable of triggering sterile inflammation in the absence of infection?",
           options: [
             "Extracellular ATP released from damaged cells",
@@ -3617,7 +3443,6 @@
         },
         {
           id: "q15",
-          topic: "inflammation",
           question: "During acute inflammation, which molecular interaction mediates the tight binding (arrest) of rolling neutrophils to the vascular endothelium just before diapedesis?",
           options: [
             "Chemokine-activated leukocyte integrin LFA-1 (αLβ2) binding to endothelial ICAM-1",
@@ -3630,139 +3455,6 @@
         }
       ];
 
-      // Flashcard State
-      let fcTopic = "all";
-      let fcReviewOnly = false;
-      let fcDeck = [...reviewFlashcards];
-      let fcIndex = 0;
-      let fcIsFlipped = false;
-      const fcMasteredSet = new Set();
-
-      const studyFlashcardEl = document.getElementById("studyFlashcard");
-      const fcSideBadgeEl = document.getElementById("fcSideBadge");
-      const fcTextEl = document.getElementById("fcText");
-      const fcSubHintEl = document.getElementById("fcSubHint");
-      const fcCounterPillEl = document.getElementById("fcCounterPill");
-      const fcTopicPillEl = document.getElementById("fcTopicPill");
-      const fcMasteredPillEl = document.getElementById("fcMasteredPill");
-      const btnFcReviewOnly = document.getElementById("btnFcReviewOnly");
-
-      function rebuildFlashcardDeck(shuffle = false) {
-        let filtered = reviewFlashcards.filter((c) => fcTopic === "all" || c.topic === fcTopic);
-        if (fcReviewOnly) {
-          const unmastered = filtered.filter((c) => !fcMasteredSet.has(c.id));
-          if (unmastered.length > 0) {
-            filtered = unmastered;
-          } else {
-            fcReviewOnly = false;
-            btnFcReviewOnly.textContent = "Study Unmastered Only: OFF";
-          }
-        }
-        if (shuffle) {
-          for (let i = filtered.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
-          }
-        }
-        fcDeck = filtered;
-        fcIndex = 0;
-        fcIsFlipped = false;
-        renderFlashcard();
-      }
-
-      function renderFlashcard() {
-        const totalInTopic = reviewFlashcards.filter((c) => fcTopic === "all" || c.topic === fcTopic).length;
-        const masteredInTopic = reviewFlashcards.filter((c) => (fcTopic === "all" || c.topic === fcTopic) && fcMasteredSet.has(c.id)).length;
-        fcMasteredPillEl.textContent = `Mastered: ${masteredInTopic} / ${totalInTopic}`;
-
-        if (fcDeck.length === 0) return;
-        if (fcIndex >= fcDeck.length) fcIndex = 0;
-
-        const card = fcDeck[fcIndex];
-        const isMastered = fcMasteredSet.has(card.id);
-
-        fcCounterPillEl.textContent = `Card ${fcIndex + 1} of ${fcDeck.length}`;
-        fcTopicPillEl.textContent = topicLabels[card.topic];
-        studyFlashcardEl.classList.toggle("flipped", fcIsFlipped);
-
-        if (!fcIsFlipped) {
-          fcSideBadgeEl.className = isMastered ? "pill pill-teal" : "pill pill-slate";
-          fcSideBadgeEl.textContent = isMastered ? "PROMPT • Mastered ✓" : "PROMPT • Front";
-          fcTextEl.className = "fc-prompt";
-          fcTextEl.textContent = card.front;
-          fcSubHintEl.textContent = "Click anywhere on the card to reveal the answer";
-        } else {
-          fcSideBadgeEl.className = "pill pill-amber";
-          fcSideBadgeEl.textContent = "ANSWER • Back";
-          fcTextEl.className = "fc-answer";
-          fcTextEl.textContent = card.back;
-          fcSubHintEl.textContent = "Rate your recall below or click to flip back";
-        }
-      }
-
-      function flipFlashcard() {
-        fcIsFlipped = !fcIsFlipped;
-        renderFlashcard();
-      }
-
-      studyFlashcardEl.addEventListener("click", flipFlashcard);
-      studyFlashcardEl.addEventListener("keydown", (e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          flipFlashcard();
-        }
-      });
-      document.getElementById("btnFcFlip").addEventListener("click", flipFlashcard);
-
-      document.getElementById("btnFcPrev").addEventListener("click", () => {
-        fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
-        fcIsFlipped = false;
-        renderFlashcard();
-      });
-
-      document.getElementById("btnFcNext").addEventListener("click", () => {
-        fcIndex = (fcIndex + 1) % fcDeck.length;
-        fcIsFlipped = false;
-        renderFlashcard();
-      });
-
-      document.getElementById("btnFcMastered").addEventListener("click", () => {
-        const card = fcDeck[fcIndex];
-        fcMasteredSet.add(card.id);
-        if (fcReviewOnly) {
-          rebuildFlashcardDeck(false);
-        } else {
-          fcIndex = (fcIndex + 1) % fcDeck.length;
-          fcIsFlipped = false;
-          renderFlashcard();
-        }
-      });
-
-      document.getElementById("btnFcNeedsReview").addEventListener("click", () => {
-        const card = fcDeck[fcIndex];
-        fcMasteredSet.delete(card.id);
-        fcIndex = (fcIndex + 1) % fcDeck.length;
-        fcIsFlipped = false;
-        renderFlashcard();
-      });
-
-      btnFcReviewOnly.addEventListener("click", () => {
-        fcReviewOnly = !fcReviewOnly;
-        btnFcReviewOnly.textContent = `Study Unmastered Only: ${fcReviewOnly ? "ON" : "OFF"}`;
-        rebuildFlashcardDeck(false);
-      });
-
-      document.getElementById("btnFcShuffle").addEventListener("click", () => rebuildFlashcardDeck(true));
-
-      document.getElementById("btnFcResetMastery").addEventListener("click", () => {
-        fcMasteredSet.clear();
-        fcReviewOnly = false;
-        btnFcReviewOnly.textContent = "Study Unmastered Only: OFF";
-        rebuildFlashcardDeck(false);
-      });
-
-      // Quiz State
-      let qzTopic = "all";
       let qzQuestions = [];
       let qzIdx = 0;
       let qzScore = 0;
@@ -3771,7 +3463,6 @@
       let qzMissedList = [];
 
       const qzProgressPill = document.getElementById("qzProgressPill");
-      const qzTopicPill = document.getElementById("qzTopicPill");
       const qzScorePill = document.getElementById("qzScorePill");
       const qzActiveArea = document.getElementById("qzActiveArea");
       const qzSummaryArea = document.getElementById("qzSummaryArea");
@@ -3791,7 +3482,7 @@
       }
 
       function startQuiz(customList = null) {
-        const base = customList || reviewQuizBank.filter((q) => qzTopic === "all" || q.topic === qzTopic);
+        const base = customList || reviewQuizBank;
         qzQuestions = shuffleArray(base).map((q) => {
           const mappedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
           return {
@@ -3815,7 +3506,6 @@
         qzLocked = false;
 
         qzProgressPill.textContent = `Question ${qzIdx + 1} of ${qzQuestions.length}`;
-        qzTopicPill.textContent = topicLabels[q.topic];
         qzScorePill.textContent = `Score: ${qzScore} / ${qzAnsweredCount}`;
         qzQuestionText.textContent = q.question;
 
@@ -3889,53 +3579,16 @@
       document.getElementById("btnQzRetakeAll").addEventListener("click", () => startQuiz());
       btnQzRetakeMissed.addEventListener("click", () => startQuiz(qzMissedList));
 
-      // Mode & Topic Filter Listeners
-      const btnModeFlashcards = document.getElementById("btnModeFlashcards");
-      const btnModeQuiz = document.getElementById("btnModeQuiz");
-      const flashcardsPanel = document.getElementById("flashcardsPanel");
-      const quizPanel = document.getElementById("quizPanel");
-
-      btnModeFlashcards.addEventListener("click", () => {
-        btnModeFlashcards.classList.add("active");
-        btnModeQuiz.classList.remove("active");
-        flashcardsPanel.style.display = "block";
-        quizPanel.style.display = "none";
-      });
-
-      btnModeQuiz.addEventListener("click", () => {
-        btnModeQuiz.classList.add("active");
-        btnModeFlashcards.classList.remove("active");
-        flashcardsPanel.style.display = "none";
-        quizPanel.style.display = "block";
-      });
-
-      document.getElementById("reviewTopicFilter").addEventListener("change", (e) => {
-        const val = e.target.value;
-        fcTopic = val;
-        qzTopic = val;
-        const fcCount = reviewFlashcards.filter((c) => val === "all" || c.topic === val).length;
-        const qzCount = reviewQuizBank.filter((q) => val === "all" || q.topic === val).length;
-        btnModeFlashcards.textContent = `Flashcards (${fcCount})`;
-        btnModeQuiz.textContent = `Practice Quiz (${qzCount})`;
-        rebuildFlashcardDeck(false);
-        startQuiz();
-      });
-
-      function initReviewTab() {
-        rebuildFlashcardDeck(false);
-        startQuiz();
-      }
-
       /* ====================================================================
          INITIALIZE ALL TABS ON LOAD
          ==================================================================== */
       renderTab1();
       renderNfkbTab();
       renderInflammasome();
-      initReviewTab();
       renderKnockout();
       renderSorterCard();
       renderInflammationStep();
+      startQuiz();
     })();
   </script>
 </body>
