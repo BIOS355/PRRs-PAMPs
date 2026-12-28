@@ -1134,7 +1134,7 @@
 
         <!-- Interactive NF-kB Cell Diagram -->
         <div class="cell-stage">
-          <svg id="nfkbSvg" class="cell-svg" viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NF-kB Signaling Pathway Diagram">
+          <svg id="nfkbSvg" class="cell-svg" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NF-kB Signaling Pathway Diagram">
             <defs>
               <marker id="nfkbArrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
@@ -2058,7 +2058,14 @@
         ]
       };
 
-      function nfkbCoreNode(x, y, w, h, title, sub, state, stepNum) {
+      function nfkbPhosphateBadge(cx, cy) {
+        return `
+          <circle cx="${cx}" cy="${cy}" r="10.5" fill="#db2777" stroke="#ffffff" stroke-width="1.8"/>
+          <text x="${cx}" y="${cy + 3.8}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">P</text>
+        `;
+      }
+
+      function nfkbCoreNode(x, y, w, h, title, sub, state, stepNum, isPhosphorylated = false) {
         // High-prominence card for the 4 core molecules (MyD88, IKK, IκB, NF-κB)
         let fill = "#ccfbf1", stroke = "#0d9488", titleCol = "#0f766e", subCol = "#115e59", badge = "✓";
         if (state === "broken") {
@@ -2080,6 +2087,7 @@
             <text x="${x + w / 2}" y="${y + 36}" text-anchor="middle" font-size="10" font-weight="600" fill="${subCol}">${sub}</text>
             <circle cx="${x + w - 5}" cy="${y + 5}" r="9.5" fill="${stroke}"/>
             <text x="${x + w - 5}" y="${y + 8.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">${badge}</text>
+            ${isPhosphorylated ? nfkbPhosphateBadge(x + 6, y + 6) : ""}
           </g>
         `;
       }
@@ -2107,99 +2115,149 @@
 
         // 4 Core Metric Boxes
         nfkbMetricMyd88.textContent = myd88State === "broken" ? "Mutated (Non-functional)" : (myd88State === "ok" ? "Active (TIR + Death Domain)" : "Inactive");
-        nfkbMetricIkk.textContent = ikkState === "broken" ? "Mutated (Non-functional)" : (ikkState === "ok" ? "Phosphorylated (Active)" : "Inactive");
-        nfkbMetricIkb.textContent = ikbAbsent ? "Knocked Out (Absent)" : (ikbDegraded ? "Phosphorylated & Degraded" : "Intact (Trapping NF-κB)");
+        nfkbMetricIkk.textContent = ikkState === "broken" ? "Mutated (Not Phosphorylated)" : (ikkState === "ok" ? "Phosphorylated (Active)" : "Unphosphorylated (Inactive)");
+        nfkbMetricIkb.textContent = ikbAbsent ? "Knocked Out (Absent)" : (ikbDegraded ? "Phosphorylated & Degraded" : "Unphosphorylated (Intact)");
         nfkbMetricTx.textContent = nfkbNuclear ? "Nucleus → TNFα ON" : "Cytoplasm → Genes OFF";
 
-        // Build SVG with clear visual hierarchy (4 primary nodes + subtle secondary bridge)
+        // Build SVG with completely unobstructed compartment labels and explicit phosphorylation badges
         let svg = `
-          <!-- Extracellular -->
-          <rect x="0" y="0" width="760" height="56" fill="#f1f5f9"/>
-          <text x="14" y="18" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">EXTRACELLULAR SPACE</text>
+          <!-- Extracellular Space -->
+          <rect x="0" y="0" width="760" height="62" fill="#f1f5f9"/>
+          <text x="16" y="22" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">EXTRACELLULAR SPACE</text>
+
+          <!-- Phosphate Key Pill (Top Right) -->
+          <rect x="528" y="12" width="216" height="24" rx="12" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.4"/>
+          <circle cx="543" cy="24" r="8" fill="#db2777"/>
+          <text x="543" y="27.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffffff">P</text>
+          <text x="644" y="27.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9d174d">= Phosphorylation (Activation / Degradation)</text>
 
           <!-- Plasma Membrane -->
-          <rect x="0" y="52" width="760" height="16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
-          <text x="625" y="64" font-size="10" font-weight="700" fill="#334155">PLASMA MEMBRANE</text>
+          <rect x="0" y="58" width="760" height="18" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="744" y="71" text-anchor="end" font-size="10" font-weight="700" fill="#334155">PLASMA MEMBRANE</text>
 
           <!-- Cytoplasm -->
-          <rect x="0" y="68" width="760" height="222" fill="#ffffff"/>
-          <text x="14" y="86" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">CYTOPLASM</text>
+          <rect x="0" y="76" width="760" height="236" fill="#ffffff"/>
+          <text x="16" y="98" font-size="10.5" font-weight="800" fill="#64748b" letter-spacing="0.06em">CYTOPLASM</text>
 
           <!-- Nucleus -->
-          <path d="M 110 400 Q 380 272 650 400 Z" fill="#eef2ff" stroke="#818cf8" stroke-width="3"/>
-          <text x="380" y="388" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3" letter-spacing="0.06em">NUCLEUS (CYTOKINE GENE TRANSCRIPTION)</text>
+          <path d="M 100 430 Q 380 296 660 430 Z" fill="#eef2ff" stroke="#818cf8" stroke-width="3"/>
+          <text x="380" y="418" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3" letter-spacing="0.06em">NUCLEUS (CYTOKINE GENE TRANSCRIPTION)</text>
 
-          <!-- Subtle Receptor Context (Secondary) -->
-          <rect x="28" y="12" width="160" height="32" rx="7" fill="${nfkbStimOn ? "#f0fdfa" : "#f8fafc"}" stroke="${nfkbStimOn ? "#5eead4" : "#cbd5e1"}" stroke-width="1.5"/>
-          <text x="108" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="${nfkbStimOn ? "#0f766e" : "#64748b"}">${nfkbStimOn ? "TLR Ligand (e.g., LPS)" : "No TLR Ligand"}</text>
-          <path d="M 108 44 L 108 66" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>
-          <rect x="38" y="68" width="140" height="26" rx="6" fill="${nfkbStimOn ? "#ccfbf1" : "#f1f5f9"}" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="1.5"/>
-          <text x="108" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="${nfkbStimOn ? "#0f766e" : "#64748b"}">Dimerized TLR (TIR)</text>
-          <path d="M 108 94 L 108 116" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>
+          <!-- Receptor Context (Shifted right so EXTRACELLULAR & CYTOPLASM labels are 100% clear) -->
+          <rect x="210" y="13" width="165" height="32" rx="7" fill="${nfkbStimOn ? "#f0fdfa" : "#f8fafc"}" stroke="${nfkbStimOn ? "#5eead4" : "#cbd5e1"}" stroke-width="1.5"/>
+          <text x="292" y="33" text-anchor="middle" font-size="10.5" font-weight="700" fill="${nfkbStimOn ? "#0f766e" : "#64748b"}">${nfkbStimOn ? "TLR Ligand (e.g., LPS)" : "No TLR Ligand"}</text>
+          <path d="M 292 45 L 292 54" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>
+          <rect x="218" y="55" width="148" height="28" rx="6" fill="${nfkbStimOn ? "#ccfbf1" : "#f1f5f9"}" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="1.5"/>
+          <text x="292" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="${nfkbStimOn ? "#0f766e" : "#64748b"}">Dimerized TLR (TIR)</text>
+          <path d="M 292 83 L 292 110" stroke="${nfkbStimOn ? "#0d9488" : "#94a3b8"}" stroke-width="2.5" marker-end="url(#nfkbArrowTeal)" class="${nfkbStimOn ? "signal-flow" : ""}"/>
         `;
 
         // CORE NODE 1: MyD88
-        svg += nfkbCoreNode(20, 120, 185, 48, "1. MyD88", "C-term TIR • N-term Death Domain", myd88State, 1);
+        svg += nfkbCoreNode(195, 114, 195, 48, "1. MyD88", "C-term TIR • N-term Death Domain", myd88State, 1, false);
 
-        // Subtle Secondary Bridge (IRAK1/4 -> TRAF6 -> TAB1/2 & TAK1)
+        // Subtle Secondary Bridge (IRAK1/4 -> TRAF6 -> TAK1) + Phosphorylation Step into IKK
         svg += `
-          <path d="M 205 144 L 460 144" stroke="${bridgeActive ? "#0d9488" : "#cbd5e1"}" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#nfkbArrowTeal)" class="${bridgeActive ? "signal-flow" : ""}"/>
-          <g opacity="${nfkbStepFilter === "all" ? "0.85" : "0.3"}">
-            <rect x="222" y="125" width="222" height="36" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-            <text x="333" y="140" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">Intermediate Cascade:</text>
-            <text x="333" y="153" text-anchor="middle" font-size="9" font-weight="600" fill="#64748b">IRAK1/4 &rarr; TRAF6 (Poly-Ub) &rarr; TAK1</text>
+          <path d="M 390 138 L 496 138" stroke="${bridgeActive ? "#0d9488" : "#cbd5e1"}" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#nfkbArrowTeal)" class="${bridgeActive ? "signal-flow" : ""}"/>
+          <g opacity="${nfkbStepFilter === "all" ? "0.95" : "0.3"}">
+            <rect x="396" y="114" width="96" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="444" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#64748b">IRAK1/4 → TRAF6</text>
+            <text x="444" y="140" text-anchor="middle" font-size="8.5" font-weight="600" fill="#64748b">(Poly-Ub) → TAK1</text>
+            <text x="444" y="154" text-anchor="middle" font-size="8.8" font-weight="800" fill="${ikkState === "ok" ? "#db2777" : "#94a3b8"}">Phosphorylates →</text>
           </g>
         `;
 
-        // CORE NODE 2: IKK Complex
-        svg += nfkbCoreNode(465, 120, 215, 48, "2. IKK Complex", "IKKα, IKKβ & IKKγ (NEMO)", ikkState, 2);
+        // CORE NODE 2: IKK Complex (Shows P badge when phosphorylated/active)
+        const ikkSub = ikkState === "ok"
+          ? "Phosphorylated (P-IKK) → Active"
+          : (ikkState === "broken" ? "Not Phosphorylated • Inactive" : "Unphosphorylated • Inactive");
+        svg += nfkbCoreNode(500, 114, 230, 48, "2. IKK Complex", ikkSub, ikkState, 2, ikkState === "ok");
 
-        // Arrow IKK -> IκB
-        svg += `<path d="M 572 168 L 572 198" stroke="${ikkState === "ok" ? "#d97706" : "#cbd5e1"}" stroke-width="2.5" marker-end="url(#nfkbArrowAmber)" class="${ikkState === "ok" ? "signal-flow" : ""}"/>`;
-
-        // CORE NODE 3: IκB + NF-κB
-        if (ikbAbsent) {
-          svg += nfkbCoreNode(455, 202, 235, 48, "3. IκB Knocked Out", "Cytoplasmic Inhibitor Absent", "broken", 3);
-        } else if (ikbDegraded) {
+        // Enzymatic Phosphorylation Arrow from IKK down to IκB
+        if (ikkState === "ok") {
           svg += `
-            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "3" ? "0.3" : "1"}">
-              <rect x="455" y="202" width="235" height="48" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="${nfkbStepFilter === "3" ? "3.2" : "2.2"}" stroke-dasharray="5 3"/>
-              <text x="572" y="222" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">3. P-IκB &rarr; Degraded</text>
-              <text x="572" y="238" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">NF-κB Released!</text>
-            </g>
+            <path d="M 615 162 L 615 208" stroke="#db2777" stroke-width="2.6" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>
+            <rect x="622" y="175" width="128" height="20" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="1.3"/>
+            <text x="686" y="188.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#9d174d">IKK phosphorylates IκB</text>
+          `;
+        } else if (ikkState === "broken") {
+          svg += `
+            <line x1="615" y1="162" x2="615" y2="208" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="4 4"/>
+            <rect x="618" y="175" width="134" height="20" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.3"/>
+            <text x="685" y="188.5" text-anchor="middle" font-size="9" font-weight="800" fill="#9f1239">✕ Cannot phosphorylate IκB</text>
           `;
         } else {
           svg += `
+            <line x1="615" y1="162" x2="615" y2="208" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
+            <rect x="624" y="175" width="120" height="20" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+            <text x="684" y="188.5" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">No phosphorylation</text>
+          `;
+        }
+
+        // CORE NODE 3: IκB + NF-κB Interaction
+        if (ikbAbsent) {
+          // IκB Knocked Out -> Unbound NF-κB enters nucleus
+          svg += nfkbCoreNode(515, 212, 215, 50, "3. IκB Knocked Out", "Cytoplasmic Inhibitor Absent", "broken", 3, false);
+          svg += `<path d="M 515 237 L 456 237" stroke="#d97706" stroke-width="2.4" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>`;
+          svg += `
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "4" ? "0.3" : "1"}">
+              <rect x="315" y="214" width="136" height="46" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="383" y="233" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">NF-κB (Free)</text>
+              <text x="383" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Unbound from IκB</text>
+            </g>
+          `;
+        } else if (ikbDegraded) {
+          // Phosphorylated IκB degrades -> releases free NF-κB
+          svg += `
             <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "3" ? "0.3" : "1"}">
-              <rect x="445" y="202" width="255" height="50" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="${nfkbStepFilter === "3" ? "3.2" : "2.2"}"/>
-              <text x="572" y="222" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">3. IκB Bound to NF-κB</text>
-              <text x="572" y="238" text-anchor="middle" font-size="10" font-weight="600" fill="#64748b">NF-κB Sequestered in Cytoplasm</text>
+              <rect x="515" y="212" width="215" height="50" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="${nfkbStepFilter === "3" ? "3.2" : "2.2"}" stroke-dasharray="5 3"/>
+              <text x="622" y="232" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9d174d">3. P-IκB → Degraded</text>
+              <text x="622" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be185d">Phosphorylated by IKK &amp; degraded</text>
+              ${nfkbPhosphateBadge(521, 217)}
+            </g>
+            <path d="M 515 237 L 456 237" stroke="#d97706" stroke-width="2.4" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>
+            <text x="486" y="229" text-anchor="middle" font-size="8.8" font-weight="800" fill="#b45309">Releases</text>
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "4" ? "0.3" : "1"}">
+              <rect x="315" y="214" width="136" height="46" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="383" y="233" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">NF-κB (Free)</text>
+              <text x="383" y="248" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Liberated from IκB</text>
+            </g>
+          `;
+        } else {
+          // Unphosphorylated IκB remains intact and holds NF-κB in the cytoplasm
+          svg += `
+            <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "3" ? "0.3" : "1"}">
+              <rect x="435" y="212" width="295" height="52" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="${nfkbStepFilter === "3" ? "3.2" : "2.2"}"/>
+              <rect x="444" y="220" width="112" height="36" rx="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4"/>
+              <text x="500" y="236" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">NF-κB</text>
+              <text x="500" y="249" text-anchor="middle" font-size="8.8" font-weight="600" fill="#475569">Held in cytoplasm</text>
+              <text x="640" y="234" text-anchor="middle" font-size="11.2" font-weight="800" fill="#334155">3. IκB (Intact)</text>
+              <text x="640" y="249" text-anchor="middle" font-size="9.2" font-weight="600" fill="#64748b">Unphosphorylated inhibitor</text>
             </g>
           `;
         }
 
         // CORE NODE 4: NF-κB Nuclear Translocation
         if (nfkbNuclear) {
-          svg += `<path d="M 520 250 L 445 314" stroke="#d97706" stroke-width="3" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>`;
-          svg += nfkbCoreNode(245, 316, 270, 48, "4. NF-κB in Nucleus", "Transcribes TNFα & Cytokine Genes", "amber", 4);
+          svg += `<path d="M 383 260 L 383 332" stroke="#d97706" stroke-width="3" marker-end="url(#nfkbArrowAmber)" class="signal-flow"/>`;
+          svg += nfkbCoreNode(240, 336, 280, 48, "4. NF-κB in Nucleus", "Transcribes TNFα & Cytokine Genes", "amber", 4, false);
         } else {
           svg += `
             <g opacity="${nfkbStepFilter !== "all" && nfkbStepFilter !== "4" ? "0.3" : "1"}">
-              <rect x="255" y="318" width="250" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-              <text x="380" y="337" text-anchor="middle" font-size="11.5" font-weight="700" fill="#94a3b8">4. No Nuclear NF-κB</text>
-              <text x="380" y="352" text-anchor="middle" font-size="9.5" font-weight="600" fill="#94a3b8">TNFα &amp; Cytokine Genes Silent</text>
+              <rect x="255" y="338" width="250" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="380" y="357" text-anchor="middle" font-size="11.5" font-weight="700" fill="#94a3b8">4. No Nuclear NF-κB</text>
+              <text x="380" y="372" text-anchor="middle" font-size="9.5" font-weight="600" fill="#94a3b8">TNFα &amp; Cytokine Genes Silent</text>
             </g>
           `;
         }
 
         nfkbLayer.innerHTML = svg;
 
-        // Render Cascade Step Pills (Focused exclusively on the 4 required components)
+        // Render Cascade Step Pills (Focused exclusively on the 4 required components + phosphorylation)
         const pills = [
-          { label: nfkbStimOn ? "TLR Dimer (TIR)" : "TLR Unstimulated", st: nfkbStimOn ? "" : "" },
+          { label: nfkbStimOn ? "TLR Dimer (TIR)" : "TLR Unstimulated", st: "" },
           { label: "MyD88", st: nfkbGeno === "myd88" ? "blocked" : (nfkbStimOn ? "highlight" : "") },
-          { label: "IKK", st: nfkbGeno === "ikk" ? "blocked" : (ikkState === "ok" ? "highlight" : "") },
-          { label: ikbAbsent ? "IκB (Knocked Out)" : (ikbDegraded ? "IκB Degraded" : "IκB Intact"), st: ikbAbsent ? "blocked" : (ikbDegraded ? "highlight" : "") },
+          { label: nfkbGeno === "ikk" ? "IKK (Mutated)" : (ikkState === "ok" ? "IKK Phosphorylated (P-IKK)" : "IKK (Inactive)"), st: nfkbGeno === "ikk" ? "blocked" : (ikkState === "ok" ? "highlight" : "") },
+          { label: ikbAbsent ? "IκB (Knocked Out)" : (ikbDegraded ? "IκB Phosphorylated & Degraded" : "IκB Unphosphorylated (Intact)"), st: ikbAbsent ? "blocked" : (ikbDegraded ? "highlight" : "") },
           { label: nfkbNuclear ? "NF-κB → Nucleus → TNFα" : "NF-κB Retained in Cytoplasm", st: nfkbNuclear ? "output" : "blocked" }
         ];
 
@@ -2214,17 +2272,17 @@
         // Readouts
         if (nfkbGeno === "wt") {
           nfkbPathwayReadout.innerHTML = nfkbStimOn
-            ? "<strong>Intact Canonical Signaling:</strong> Dimerized TLR recruits <strong>MyD88</strong> (via its C-terminal TIR domain), which signals through intermediate kinases and ubiquitin scaffolds (IRAK1/4, TRAF6, TAK1) to activate <strong>IKK</strong>. Active IKK phosphorylates <strong>I&kappa;B</strong>, leading to I&kappa;B degradation and releasing <strong>NF-&kappa;B</strong> into the nucleus to induce <strong>TNF&alpha;</strong>."
-            : "<strong>Resting State:</strong> Without TLR ligand stimulation, <strong>IKK</strong> remains inactive and unphosphorylated <strong>I&kappa;B</strong> retains <strong>NF-&kappa;B</strong> in the cytoplasm.";
+            ? "<strong>Intact Canonical Signaling:</strong> Dimerized TLR recruits <strong>MyD88</strong> (via its C-terminal TIR domain), signaling through intermediate kinases and ubiquitin scaffolds (IRAK1/4, TRAF6, TAK1) to <strong>phosphorylate and activate IKK</strong>. Active <strong>P-IKK phosphorylates I&kappa;B</strong>, triggering I&kappa;B degradation and releasing <strong>NF-&kappa;B</strong> into the nucleus to induce <strong>TNF&alpha;</strong>."
+            : "<strong>Resting State:</strong> Without TLR ligand stimulation, <strong>IKK</strong> remains unphosphorylated (inactive) and unphosphorylated <strong>I&kappa;B</strong> retains <strong>NF-&kappa;B</strong> in the cytoplasm.";
           nfkbClinicalReadout.innerHTML = "<strong>Normal Innate Inflammatory Response:</strong> Rapid transcription of inflammatory cytokines such as <strong>TNF&alpha;</strong> drives vasodilation, endothelial adhesion molecule expression, and leukocyte recruitment to clear infection.";
         } else if (nfkbGeno === "myd88") {
-          nfkbPathwayReadout.innerHTML = "<strong>Blocked at MyD88:</strong> Even with TLR ligand engagement, loss of functional <strong>MyD88</strong> prevents adaptor recruitment to the TLR TIR domain. Downstream <strong>IKK</strong> stays inactive, <strong>I&kappa;B is not degraded</strong>, and <strong>NF-&kappa;B</strong> remains trapped in the cytoplasm.";
+          nfkbPathwayReadout.innerHTML = "<strong>Blocked at MyD88:</strong> Even with TLR ligand engagement, loss of functional <strong>MyD88</strong> prevents adaptor recruitment to the TLR TIR domain. Downstream <strong>IKK is not phosphorylated</strong>, <strong>I&kappa;B is not phosphorylated or degraded</strong>, and <strong>NF-&kappa;B</strong> remains trapped in the cytoplasm.";
           nfkbClinicalReadout.innerHTML = "<strong>Recurrent Bacterial Infections:</strong> Mutations in <strong>MyD88</strong> impair TLR-driven NF-&kappa;B inflammatory cytokine production and are associated with severe, recurrent bacterial infections.";
         } else if (nfkbGeno === "ikk") {
-          nfkbPathwayReadout.innerHTML = "<strong>Blocked at IKK:</strong> Upstream TLR &rarr; <strong>MyD88</strong> signaling still occurs, but defective <strong>IKK</strong> cannot phosphorylate <strong>I&kappa;B</strong>. Undegraded I&kappa;B continues to sequester <strong>NF-&kappa;B</strong> in the cytoplasm.";
+          nfkbPathwayReadout.innerHTML = "<strong>Blocked at IKK:</strong> Upstream TLR &rarr; <strong>MyD88</strong> signaling still occurs, but defective <strong>IKK</strong> cannot be activated to <strong>phosphorylate I&kappa;B</strong>. Unphosphorylated I&kappa;B is never degraded and continues to sequester <strong>NF-&kappa;B</strong> in the cytoplasm.";
           nfkbClinicalReadout.innerHTML = "<strong>Immunodeficiency &amp; Developmental Defects:</strong> Mutations in <strong>IKK</strong> block NF-&kappa;B nuclear translocation and cause both immunodeficiency and developmental defects.";
         } else if (nfkbGeno === "ikb") {
-          nfkbPathwayReadout.innerHTML = "<strong>Loss of Cytoplasmic Inhibition (Constitutive NF-&kappa;B):</strong> Because <strong>I&kappa;B</strong> is the cytoplasmic inhibitor that retains <strong>NF-&kappa;B</strong> in the cytoplasm, knocking out I&kappa;B removes this restraint—allowing <strong>NF-&kappa;B</strong> to enter the nucleus and transcribe <strong>TNF&alpha;</strong> even when upstream TLR signaling is OFF.";
+          nfkbPathwayReadout.innerHTML = "<strong>Loss of Cytoplasmic Inhibition (Constitutive NF-&kappa;B):</strong> Because <strong>I&kappa;B</strong> is the cytoplasmic inhibitor that retains <strong>NF-&kappa;B</strong> in the cytoplasm, knocking out I&kappa;B removes this restraint—allowing <strong>NF-&kappa;B</strong> to enter the nucleus and transcribe <strong>TNF&alpha;</strong> even without IKK-mediated phosphorylation.";
           nfkbClinicalReadout.innerHTML = "<strong>Constitutive Inflammatory Gene Expression:</strong> Without I&kappa;B to hold NF-&kappa;B in the cytoplasm, cytokine gene transcription is uncoupled from microbial TLR sensing. <em>(Toggle TLR Ligand ON vs. OFF above to observe constitutive nuclear NF-&kappa;B.)</em>";
         }
 
